@@ -85,7 +85,7 @@ export default function HeroBento({
         }}
       />
 
-      {/* Full-Width Unobstructed 16:9 Anime Dragon & Engraved Katana Hero Banner */}
+      {/* Full-Width Unobstructed 16:9 Engraved Katana Hero Banner */}
       <motion.div
         initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
@@ -94,21 +94,21 @@ export default function HeroBento({
       >
         <div className="relative aspect-[16/9] w-full">
           <Image
-            src="/images/hero-banner-dragon.jpg"
-            alt="Jade-green Japanese dragon above Mount Fuji, torii gate, crossed swords, and katana engraved with KARTHIKEYAN MP"
+            src="/images/katana-hero.jpg"
+            alt="Polished katana with KARTHIKEYAN MP engraved along the blade and floating pink sakura petals"
             fill
             priority
             sizes="(max-width: 1200px) 100vw, 1152px"
             className="object-cover object-center"
           />
 
-          {/* Subtle edge vignette without covering katana engraving or dragon */}
+          {/* Subtle top/bottom framing vignette without covering blade engraving */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0"
             style={{
               background:
-                'linear-gradient(180deg, rgba(7,9,16,0.32) 0%, transparent 24%, transparent 78%, rgba(7,9,16,0.48) 100%)',
+                'linear-gradient(180deg, rgba(7,9,16,0.28) 0%, transparent 22%, transparent 82%, rgba(7,9,16,0.42) 100%)',
             }}
           />
 
@@ -116,13 +116,13 @@ export default function HeroBento({
             <span
               className="inline-flex items-center gap-2 rounded-full border px-3 py-1 font-mono text-[10px] font-semibold tracking-widest uppercase backdrop-blur-md sm:text-[11px]"
               style={{
-                borderColor: 'rgba(254, 200, 124, 0.45)',
+                borderColor: 'rgba(244, 114, 182, 0.45)',
                 background: 'rgba(7, 9, 16, 0.62)',
-                color: '#fec87c',
+                color: '#fbcfe8',
               }}
             >
-              <Flame size={12} className="text-orange-400" />
-              龍 // RYU-ARCHIVE BANNER
+              <Flame size={12} className="text-pink-400" />
+              桜 // KARTHIKEYAN MP
             </span>
           </div>
         </div>

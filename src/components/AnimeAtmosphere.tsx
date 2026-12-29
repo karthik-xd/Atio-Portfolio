@@ -46,8 +46,8 @@ export default function AnimeAtmosphere() {
     };
     window.addEventListener('resize', onResize);
 
-    // Autumn crimson, sunset orange, warm gold & jade accents matching hero painting
-    const colors = ['#dc2626', '#f97316', '#fec87c', '#34d399'];
+    // Pink & crimson sakura cherry blossom petals matching the katana banner
+    const colors = ['#f472b6', '#fbcfe8', '#fb7185', '#f9a8d4'];
 
     const count = 34;
     const particles: LeafParticle[] = Array.from({ length: count }, () => ({
