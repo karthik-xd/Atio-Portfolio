@@ -46,8 +46,8 @@ export default function AnimeAtmosphere() {
     };
     window.addEventListener('resize', onResize);
 
-    // Coral-red, salmon, crimson petals & soft peach sparks matching katana art
-    const colors = ['#fb7185', '#f87171', '#fda4af', '#fed7aa'];
+    // Electric cyan-blue & rose-pink neon petals/sparks matching katana + dragon theme
+    const colors = ['#00d5ff', '#f472b6', '#ff2a85', '#7dd3fc'];
 
     const count = 34;
     const particles: LeafParticle[] = Array.from({ length: count }, () => ({
