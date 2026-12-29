@@ -15,7 +15,6 @@ import {
   Code2,
   BookOpen,
   Film,
-  Flame,
 } from 'lucide-react';
 import { FaLinkedin, FaGithub, FaEnvelope, FaPhone } from 'react-icons/fa';
 import { FaXTwitter } from 'react-icons/fa6';
@@ -72,8 +71,8 @@ export default function HeroBento({
   };
 
   return (
-    <section className="relative mx-auto w-full max-w-6xl px-4 pt-6 pb-6 sm:px-6 sm:pt-8">
-      {/* Ambient sunset/indigo glow */}
+    <section className="relative mx-auto w-full max-w-6xl px-4 pt-8 pb-6 sm:px-6 sm:pt-12">
+      {/* Ambient glow */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -top-10 right-10 -z-10 rounded-full blur-3xl"
@@ -81,68 +80,44 @@ export default function HeroBento({
           width: 'var(--ambient-size, 420px)',
           height: 'var(--ambient-size, 420px)',
           background:
-            'radial-gradient(circle, color-mix(in srgb, var(--ambient-color, #ff7b00) calc(var(--ambient-opacity, 0.18) * 100%), transparent) 0%, transparent 70%)',
+            'radial-gradient(circle, color-mix(in srgb, var(--ambient-color, var(--primary-color)) calc(var(--ambient-opacity, 0.15) * 100%), transparent) 0%, transparent 70%)',
         }}
       />
 
-      {/* Full-Width Unobstructed 16:9 Engraved Katana Hero Banner */}
-      <motion.div
-        initial={{ opacity: 0, y: 14 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-        className="bento-card anime-hud-corners relative mb-5 overflow-hidden rounded-3xl"
-      >
-        <div className="relative aspect-[16/9] w-full">
-          <Image
-            src="/images/katana-hero.jpg"
-            alt="Polished katana with KARTHIKEYAN MP engraved along the blade and floating pink sakura petals"
-            fill
-            priority
-            sizes="(max-width: 1200px) 100vw, 1152px"
-            className="object-cover object-center"
-          />
-
-          {/* Subtle top/bottom framing vignette without covering blade engraving */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0"
-            style={{
-              background:
-                'linear-gradient(180deg, rgba(7,9,16,0.28) 0%, transparent 22%, transparent 82%, rgba(7,9,16,0.42) 100%)',
-            }}
-          />
-
-          <div className="absolute top-4 left-4 z-10 flex items-center gap-2">
-            <span
-              className="inline-flex items-center gap-2 rounded-full border px-3 py-1 font-mono text-[10px] font-semibold tracking-widest uppercase backdrop-blur-md sm:text-[11px]"
-              style={{
-                borderColor: 'rgba(244, 114, 182, 0.45)',
-                background: 'rgba(7, 9, 16, 0.62)',
-                color: '#fbcfe8',
-              }}
-            >
-              <Flame size={12} className="text-pink-400" />
-              桜 // KARTHIKEYAN MP
-            </span>
-          </div>
-        </div>
-      </motion.div>
-
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        {/* Identity & Bio Card */}
+        {/* Identity & Katana Card */}
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
-          className="bento-card anime-hud-corners anime-speedlines relative flex flex-col justify-between overflow-hidden rounded-3xl p-6 sm:p-8 lg:col-span-8"
+          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          className="bento-card anime-hud-corners relative flex min-h-[410px] flex-col justify-between overflow-hidden rounded-3xl p-6 sm:p-8 lg:col-span-8"
         >
-          <div>
+          {/* Katana sword visual inside Identity Card */}
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+            <Image
+              src="/images/katana-hero.jpg"
+              alt="Katana engraved with KARTHIKEYAN MP"
+              fill
+              priority
+              sizes="(max-width: 1024px) 100vw, 760px"
+              className="object-cover object-center opacity-90"
+            />
+            <div
+              className="absolute inset-0"
+              style={{
+                background:
+                  'linear-gradient(96deg, rgba(7,9,16,0.92) 0%, rgba(7,9,16,0.72) 32%, rgba(7,9,16,0.08) 56%, rgba(7,9,16,0.12) 100%), linear-gradient(180deg, rgba(7,9,16,0.12) 0%, rgba(7,9,16,0.42) 100%)',
+              }}
+            />
+          </div>
+
+          <div className="relative z-10 max-w-sm">
             <div className="mb-4 flex flex-wrap items-center gap-2.5">
               <span
-                className="inline-flex items-center gap-2 rounded-full border px-3.5 py-1 font-mono text-[11px] font-semibold tracking-wider uppercase"
+                className="inline-flex items-center gap-2 rounded-full border px-3.5 py-1 font-mono text-[11px] font-semibold tracking-wider uppercase backdrop-blur-md"
                 style={{
                   borderColor: 'color-mix(in srgb, var(--primary-color) 45%, transparent)',
-                  background: 'rgba(7, 9, 16, 0.55)',
+                  background: 'rgba(7, 9, 16, 0.65)',
                   color: 'var(--primary-color)',
                 }}
               >
@@ -152,22 +127,24 @@ export default function HeroBento({
               {hasLongBio && <BioModal fullBio={rawSubtitle} />}
             </div>
 
-            <h1 className="font-display text-3xl font-extrabold tracking-tight sm:text-5xl">
+            <h1 className="font-display text-4xl font-extrabold tracking-tight sm:text-5xl">
               <span
                 className="block text-base font-semibold tracking-wide uppercase sm:text-lg"
                 style={{ color: profile.greetingColor || '#fec87c' }}
               >
                 Hi, I&apos;m
               </span>
-              <span className="gradient-text mt-1 block">{displayName}</span>
+              <span className="gradient-text mt-1 block drop-shadow-[0_4px_20px_rgba(0,0,0,0.65)]">
+                {displayName}
+              </span>
             </h1>
 
-            <p className="mt-4 max-w-2xl text-sm leading-relaxed text-white/80 sm:text-base">
+            <p className="mt-4 max-w-[305px] text-sm leading-relaxed text-white/85 sm:text-base">
               {firstLine}
             </p>
           </div>
 
-          <div className="mt-7 flex flex-col gap-5 border-t border-white/10 pt-5">
+          <div className="relative z-10 mt-7 flex flex-col gap-5 border-t border-white/10 pt-5">
             <div className="flex flex-wrap items-center gap-3">
               <Link
                 href="/academic"
