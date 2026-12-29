@@ -19,6 +19,7 @@ import {
 import { FaLinkedin, FaGithub, FaEnvelope, FaPhone } from 'react-icons/fa';
 import { FaXTwitter } from 'react-icons/fa6';
 import BioModal from '@/app/BioModal';
+import KatanaTitle from '@/components/KatanaTitle';
 
 type ProfileData = {
   name: string;
@@ -85,39 +86,20 @@ export default function HeroBento({
       />
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        {/* Identity & Katana Card */}
+        {/* Identity Card (No Background Image — Katana Sword Lettering) */}
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-          className="bento-card anime-hud-corners relative flex min-h-[410px] flex-col justify-between overflow-hidden rounded-3xl p-6 sm:p-8 lg:col-span-8"
+          className="bento-card anime-hud-corners anime-speedlines relative flex flex-col justify-between overflow-hidden rounded-3xl p-6 sm:p-8 lg:col-span-8"
         >
-          {/* Katana sword visual inside Identity Card */}
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
-            <Image
-              src="/images/katana-hero.jpg"
-              alt="Katana engraved with KARTHIKEYAN MP"
-              fill
-              priority
-              sizes="(max-width: 1024px) 100vw, 760px"
-              className="object-cover object-center opacity-90"
-            />
-            <div
-              className="absolute inset-0"
-              style={{
-                background:
-                  'linear-gradient(96deg, rgba(7,9,16,0.92) 0%, rgba(7,9,16,0.72) 32%, rgba(7,9,16,0.08) 56%, rgba(7,9,16,0.12) 100%), linear-gradient(180deg, rgba(7,9,16,0.12) 0%, rgba(7,9,16,0.42) 100%)',
-              }}
-            />
-          </div>
-
-          <div className="relative z-10 max-w-sm">
-            <div className="mb-4 flex flex-wrap items-center gap-2.5">
+          <div className="relative z-10">
+            <div className="mb-5 flex flex-wrap items-center gap-2.5">
               <span
-                className="inline-flex items-center gap-2 rounded-full border px-3.5 py-1 font-mono text-[11px] font-semibold tracking-wider uppercase backdrop-blur-md"
+                className="inline-flex items-center gap-2 rounded-full border px-3.5 py-1 font-mono text-[11px] font-semibold tracking-wider uppercase"
                 style={{
                   borderColor: 'color-mix(in srgb, var(--primary-color) 45%, transparent)',
-                  background: 'rgba(7, 9, 16, 0.65)',
+                  background: 'rgba(7, 9, 16, 0.55)',
                   color: 'var(--primary-color)',
                 }}
               >
@@ -127,19 +109,9 @@ export default function HeroBento({
               {hasLongBio && <BioModal fullBio={rawSubtitle} />}
             </div>
 
-            <h1 className="font-display text-4xl font-extrabold tracking-tight sm:text-5xl">
-              <span
-                className="block text-base font-semibold tracking-wide uppercase sm:text-lg"
-                style={{ color: profile.greetingColor || '#fec87c' }}
-              >
-                Hi, I&apos;m
-              </span>
-              <span className="gradient-text mt-1 block drop-shadow-[0_4px_20px_rgba(0,0,0,0.65)]">
-                {displayName}
-              </span>
-            </h1>
+            <KatanaTitle greetingColor={profile.greetingColor} displayName={displayName} />
 
-            <p className="mt-4 max-w-[305px] text-sm leading-relaxed text-white/85 sm:text-base">
+            <p className="mt-5 max-w-2xl text-sm leading-relaxed text-white/80 sm:text-base">
               {firstLine}
             </p>
           </div>
