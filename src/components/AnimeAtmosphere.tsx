@@ -46,8 +46,8 @@ export default function AnimeAtmosphere() {
     };
     window.addEventListener('resize', onResize);
 
-    // Pink & crimson sakura cherry blossom petals matching the katana banner
-    const colors = ['#f472b6', '#fbcfe8', '#fb7185', '#f9a8d4'];
+    // Coral-red, salmon, crimson petals & soft peach sparks matching katana art
+    const colors = ['#fb7185', '#f87171', '#fda4af', '#fed7aa'];
 
     const count = 34;
     const particles: LeafParticle[] = Array.from({ length: count }, () => ({

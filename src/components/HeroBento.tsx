@@ -19,7 +19,6 @@ import {
 import { FaLinkedin, FaGithub, FaEnvelope, FaPhone } from 'react-icons/fa';
 import { FaXTwitter } from 'react-icons/fa6';
 import BioModal from '@/app/BioModal';
-import KatanaTitle from '@/components/KatanaTitle';
 
 type ProfileData = {
   name: string;
@@ -86,50 +85,83 @@ export default function HeroBento({
       />
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        {/* Identity Card (No Background Image — Katana Sword Lettering) */}
+        {/* Identity & Flat Anime Katana Card */}
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-          className="bento-card anime-hud-corners anime-speedlines relative flex flex-col justify-between overflow-hidden rounded-3xl p-6 sm:p-8 lg:col-span-8"
+          className="bento-card anime-hud-corners relative flex flex-col justify-between overflow-hidden rounded-3xl lg:col-span-8"
         >
-          <div className="relative z-10">
-            <div className="mb-5 flex flex-wrap items-center gap-2.5">
-              <span
-                className="inline-flex items-center gap-2 rounded-full border px-3.5 py-1 font-mono text-[11px] font-semibold tracking-wider uppercase"
-                style={{
-                  borderColor: 'color-mix(in srgb, var(--primary-color) 45%, transparent)',
-                  background: 'rgba(7, 9, 16, 0.55)',
-                  color: 'var(--primary-color)',
-                }}
-              >
-                <span className="h-2 w-2 animate-pulse rounded-full bg-amber-400" />
-                覚醒 // SYSTEM ONLINE
-              </span>
-              {hasLongBio && <BioModal fullBio={rawSubtitle} />}
+          {/* Upper Visual Stage: Flat Anime Katana + Top-Left Identity Text */}
+          <div className="relative aspect-[16/9] min-h-[300px] w-full overflow-hidden p-6 sm:p-8">
+            <Image
+              src="/images/katana-hero-flat.jpg"
+              alt="Flat-style anime katana engraved with KARTHIKEYAN MP, coral flames, and maple leaves"
+              fill
+              priority
+              sizes="(max-width: 1024px) 100vw, 760px"
+              className="object-cover object-center"
+            />
+
+            {/* Subtle top-left readability scrim only, leaving sword & KARTHIKEYAN MP unobstructed */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0"
+              style={{
+                background:
+                  'radial-gradient(ellipse 65% 60% at 15% 22%, rgba(7,9,16,0.72) 0%, rgba(7,9,16,0.28) 65%, transparent 100%)',
+              }}
+            />
+
+            <div className="relative z-10 max-w-[260px] sm:max-w-[300px]">
+              <div className="mb-3 flex flex-wrap items-center gap-2">
+                <span
+                  className="inline-flex items-center gap-2 rounded-full border px-3 py-1 font-mono text-[10px] font-semibold tracking-wider uppercase backdrop-blur-md sm:text-[11px]"
+                  style={{
+                    borderColor: 'color-mix(in srgb, var(--primary-color) 45%, transparent)',
+                    background: 'rgba(7, 9, 16, 0.68)',
+                    color: 'var(--primary-color)',
+                  }}
+                >
+                  <span className="h-2 w-2 animate-pulse rounded-full bg-rose-400" />
+                  覚醒 // SYSTEM ONLINE
+                </span>
+                {hasLongBio && <BioModal fullBio={rawSubtitle} />}
+              </div>
+
+              <h1 className="font-display text-3xl font-extrabold tracking-tight sm:text-5xl">
+                <span
+                  className="block text-sm font-semibold tracking-wide uppercase sm:text-base"
+                  style={{ color: profile.greetingColor || '#fec87c' }}
+                >
+                  Hi, I&apos;m
+                </span>
+                <span className="gradient-text mt-0.5 block drop-shadow-[0_4px_20px_rgba(0,0,0,0.75)]">
+                  {displayName}
+                </span>
+              </h1>
+
+              <p className="mt-2.5 text-xs leading-relaxed text-white/85 sm:text-sm">
+                {firstLine}
+              </p>
             </div>
-
-            <KatanaTitle greetingColor={profile.greetingColor} displayName={displayName} />
-
-            <p className="mt-5 max-w-2xl text-sm leading-relaxed text-white/80 sm:text-base">
-              {firstLine}
-            </p>
           </div>
 
-          <div className="relative z-10 mt-7 flex flex-col gap-5 border-t border-white/10 pt-5">
-            <div className="flex flex-wrap items-center gap-3">
+          {/* Clean Bottom Action Dock (keeps katana blade & tip 100% uncovered) */}
+          <div className="relative z-10 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 bg-[#070910]/85 px-6 py-4 backdrop-blur-md sm:px-8">
+            <div className="flex flex-wrap items-center gap-2.5">
               <Link
                 href="/academic"
-                className="glow-on-hover inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold transition-transform hover:-translate-y-0.5"
+                className="glow-on-hover inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold transition-transform hover:-translate-y-0.5 sm:px-5 sm:py-2.5 sm:text-sm"
                 style={{
                   background:
                     'var(--hero-primary-bg, linear-gradient(90deg, var(--primary-color), var(--secondary-color)))',
                   color: 'var(--hero-primary-text, #070910)',
                 }}
               >
-                <GraduationCap size={17} />
+                <GraduationCap size={16} />
                 Academic Profile
-                <ArrowUpRight size={15} />
+                <ArrowUpRight size={14} />
               </Link>
 
               {profile.resumeUrl && (
@@ -138,22 +170,22 @@ export default function HeroBento({
                     href={profile.resumeUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="glow-on-hover inline-flex items-center gap-2 rounded-full border px-4 py-2.5 text-sm font-semibold transition-all hover:-translate-y-0.5"
+                    className="glow-on-hover inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-semibold transition-all hover:-translate-y-0.5 sm:px-4 sm:py-2.5 sm:text-sm"
                     style={{
-                      background: 'var(--hero-secondary-bg, rgba(7,9,16,0.55))',
+                      background: 'var(--hero-secondary-bg, rgba(255,255,255,0.04))',
                       color: 'var(--hero-secondary-text, var(--primary-color))',
                       borderColor: 'var(--hero-secondary-text, rgba(255,255,255,0.25))',
                     }}
                   >
-                    <Eye size={15} />
+                    <Eye size={14} />
                     View Resume
                   </a>
                   <a
                     href={profile.resumeUrl}
                     download
-                    className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-4 py-2.5 text-sm font-medium text-white/90 transition-all hover:-translate-y-0.5 hover:border-white/40 hover:text-white"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/5 px-3.5 py-2 text-xs font-medium text-white/90 transition-all hover:-translate-y-0.5 hover:border-white/40 hover:text-white sm:px-4 sm:py-2.5 sm:text-sm"
                   >
-                    <Download size={15} />
+                    <Download size={14} />
                     Download CV
                   </a>
                 </>
@@ -163,17 +195,17 @@ export default function HeroBento({
                 <button
                   type="button"
                   onClick={copyEmail}
-                  className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/20 bg-white/5 px-4 py-2.5 font-mono text-xs text-white/85 transition-all hover:border-white/40 hover:text-white"
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/20 bg-white/5 px-3.5 py-2 font-mono text-xs text-white/85 transition-all hover:border-white/40 hover:text-white"
                   title={`Copy ${profile.email}`}
                 >
                   {copied ? (
                     <>
-                      <Check size={14} style={{ color: 'var(--primary-color)' }} />
-                      Copied email
+                      <Check size={13} style={{ color: 'var(--primary-color)' }} />
+                      Copied
                     </>
                   ) : (
                     <>
-                      <Copy size={14} />
+                      <Copy size={13} />
                       {profile.email}
                     </>
                   )}
@@ -186,20 +218,20 @@ export default function HeroBento({
               profile.twitterUrl ||
               profile.email ||
               profile.phoneNumber) && (
-              <div className="flex flex-wrap items-center gap-3">
+              <div className="flex flex-wrap items-center gap-2.5">
                 {profile.linkedinUrl && (
                   <a
                     href={profile.linkedinUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="LinkedIn"
-                    className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 transition-all hover:-translate-y-0.5 hover:scale-105"
+                    className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 transition-all hover:-translate-y-0.5 hover:scale-105"
                     style={{
                       background: 'var(--social-bg, rgba(255,255,255,0.05))',
                       color: 'var(--social-color, var(--text-muted))',
                     }}
                   >
-                    <FaLinkedin size={18} />
+                    <FaLinkedin size={16} />
                   </a>
                 )}
                 {profile.githubUrl && (
@@ -208,13 +240,13 @@ export default function HeroBento({
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="GitHub"
-                    className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 transition-all hover:-translate-y-0.5 hover:scale-105"
+                    className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 transition-all hover:-translate-y-0.5 hover:scale-105"
                     style={{
                       background: 'var(--social-bg, rgba(255,255,255,0.05))',
                       color: 'var(--social-color, var(--text-muted))',
                     }}
                   >
-                    <FaGithub size={18} />
+                    <FaGithub size={16} />
                   </a>
                 )}
                 {profile.twitterUrl && (
@@ -223,13 +255,13 @@ export default function HeroBento({
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="X (Twitter)"
-                    className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 transition-all hover:-translate-y-0.5 hover:scale-105"
+                    className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 transition-all hover:-translate-y-0.5 hover:scale-105"
                     style={{
                       background: 'var(--social-bg, rgba(255,255,255,0.05))',
                       color: 'var(--social-color, var(--text-muted))',
                     }}
                   >
-                    <FaXTwitter size={17} />
+                    <FaXTwitter size={15} />
                   </a>
                 )}
                 {profile.email && (
@@ -237,13 +269,13 @@ export default function HeroBento({
                     href={`mailto:${profile.email.trim()}`}
                     aria-label="Email"
                     title={`Email ${profile.email}`}
-                    className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 transition-all hover:-translate-y-0.5 hover:scale-105"
+                    className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 transition-all hover:-translate-y-0.5 hover:scale-105"
                     style={{
                       background: 'var(--social-bg, rgba(255,255,255,0.05))',
                       color: 'var(--social-color, var(--text-muted))',
                     }}
                   >
-                    <FaEnvelope size={17} />
+                    <FaEnvelope size={15} />
                   </a>
                 )}
                 {profile.phoneNumber && (() => {
@@ -258,13 +290,13 @@ export default function HeroBento({
                       rel="noopener noreferrer"
                       aria-label="Phone / WhatsApp"
                       title={raw}
-                      className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 transition-all hover:-translate-y-0.5 hover:scale-105"
+                      className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 transition-all hover:-translate-y-0.5 hover:scale-105"
                       style={{
                         background: 'var(--social-bg, rgba(255,255,255,0.05))',
                         color: 'var(--social-color, var(--text-muted))',
                       }}
                     >
-                      <FaPhone size={15} />
+                      <FaPhone size={14} />
                     </a>
                   );
                 })()}
@@ -277,7 +309,7 @@ export default function HeroBento({
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.45, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
           className="bento-card anime-hud-corners anime-speedlines flex flex-col items-center justify-between rounded-3xl p-6 sm:p-7 lg:col-span-4"
         >
           <div className="flex w-full items-center justify-between font-mono text-[11px] uppercase tracking-widest">
@@ -344,7 +376,7 @@ export default function HeroBento({
       <motion.div
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.45, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
+        transition={{ duration: 0.45, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
         className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3"
       >
         <div className="bento-card anime-speedlines flex items-start gap-4 rounded-2xl p-5">
