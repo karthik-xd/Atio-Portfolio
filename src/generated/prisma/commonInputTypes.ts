@@ -39,13 +39,6 @@ export type StringFilter<$PrismaModel = never> = {
   not?: Prisma.NestedStringFilter<$PrismaModel> | string
 }
 
-export type EnumItemCategoryFilter<$PrismaModel = never> = {
-  equals?: $Enums.ItemCategory | Prisma.EnumItemCategoryFieldRefInput<$PrismaModel>
-  in?: $Enums.ItemCategory[]
-  notIn?: $Enums.ItemCategory[]
-  not?: Prisma.NestedEnumItemCategoryFilter<$PrismaModel> | $Enums.ItemCategory
-}
-
 export type StringNullableFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel> | null
   in?: string[] | null
@@ -107,16 +100,6 @@ export type StringWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedStringFilter<$PrismaModel>
   _max?: Prisma.NestedStringFilter<$PrismaModel>
-}
-
-export type EnumItemCategoryWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: $Enums.ItemCategory | Prisma.EnumItemCategoryFieldRefInput<$PrismaModel>
-  in?: $Enums.ItemCategory[]
-  notIn?: $Enums.ItemCategory[]
-  not?: Prisma.NestedEnumItemCategoryWithAggregatesFilter<$PrismaModel> | $Enums.ItemCategory
-  _count?: Prisma.NestedIntFilter<$PrismaModel>
-  _min?: Prisma.NestedEnumItemCategoryFilter<$PrismaModel>
-  _max?: Prisma.NestedEnumItemCategoryFilter<$PrismaModel>
 }
 
 export type StringNullableWithAggregatesFilter<$PrismaModel = never> = {
@@ -246,13 +229,6 @@ export type NestedStringFilter<$PrismaModel = never> = {
   not?: Prisma.NestedStringFilter<$PrismaModel> | string
 }
 
-export type NestedEnumItemCategoryFilter<$PrismaModel = never> = {
-  equals?: $Enums.ItemCategory | Prisma.EnumItemCategoryFieldRefInput<$PrismaModel>
-  in?: $Enums.ItemCategory[]
-  notIn?: $Enums.ItemCategory[]
-  not?: Prisma.NestedEnumItemCategoryFilter<$PrismaModel> | $Enums.ItemCategory
-}
-
 export type NestedStringNullableFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel> | null
   in?: string[] | null
@@ -320,16 +296,6 @@ export type NestedStringWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedStringFilter<$PrismaModel>
   _max?: Prisma.NestedStringFilter<$PrismaModel>
-}
-
-export type NestedEnumItemCategoryWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: $Enums.ItemCategory | Prisma.EnumItemCategoryFieldRefInput<$PrismaModel>
-  in?: $Enums.ItemCategory[]
-  notIn?: $Enums.ItemCategory[]
-  not?: Prisma.NestedEnumItemCategoryWithAggregatesFilter<$PrismaModel> | $Enums.ItemCategory
-  _count?: Prisma.NestedIntFilter<$PrismaModel>
-  _min?: Prisma.NestedEnumItemCategoryFilter<$PrismaModel>
-  _max?: Prisma.NestedEnumItemCategoryFilter<$PrismaModel>
 }
 
 export type NestedStringNullableWithAggregatesFilter<$PrismaModel = never> = {

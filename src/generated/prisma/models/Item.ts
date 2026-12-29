@@ -38,7 +38,7 @@ export type ItemMinAggregateOutputType = {
   id: number | null
   title: string | null
   description: string | null
-  category: $Enums.ItemCategory | null
+  category: string | null
   externalLink: string | null
   mediaUrl: string | null
   createdAt: Date | null
@@ -48,7 +48,7 @@ export type ItemMaxAggregateOutputType = {
   id: number | null
   title: string | null
   description: string | null
-  category: $Enums.ItemCategory | null
+  category: string | null
   externalLink: string | null
   mediaUrl: string | null
   createdAt: Date | null
@@ -195,7 +195,7 @@ export type ItemGroupByOutputType = {
   id: number
   title: string
   description: string
-  category: $Enums.ItemCategory
+  category: string
   externalLink: string | null
   mediaUrl: string | null
   createdAt: Date
@@ -228,7 +228,7 @@ export type ItemWhereInput = {
   id?: Prisma.IntFilter<"Item"> | number
   title?: Prisma.StringFilter<"Item"> | string
   description?: Prisma.StringFilter<"Item"> | string
-  category?: Prisma.EnumItemCategoryFilter<"Item"> | $Enums.ItemCategory
+  category?: Prisma.StringFilter<"Item"> | string
   externalLink?: Prisma.StringNullableFilter<"Item"> | string | null
   mediaUrl?: Prisma.StringNullableFilter<"Item"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Item"> | Date | string
@@ -251,7 +251,7 @@ export type ItemWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.ItemWhereInput | Prisma.ItemWhereInput[]
   title?: Prisma.StringFilter<"Item"> | string
   description?: Prisma.StringFilter<"Item"> | string
-  category?: Prisma.EnumItemCategoryFilter<"Item"> | $Enums.ItemCategory
+  category?: Prisma.StringFilter<"Item"> | string
   externalLink?: Prisma.StringNullableFilter<"Item"> | string | null
   mediaUrl?: Prisma.StringNullableFilter<"Item"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Item"> | Date | string
@@ -279,7 +279,7 @@ export type ItemScalarWhereWithAggregatesInput = {
   id?: Prisma.IntWithAggregatesFilter<"Item"> | number
   title?: Prisma.StringWithAggregatesFilter<"Item"> | string
   description?: Prisma.StringWithAggregatesFilter<"Item"> | string
-  category?: Prisma.EnumItemCategoryWithAggregatesFilter<"Item"> | $Enums.ItemCategory
+  category?: Prisma.StringWithAggregatesFilter<"Item"> | string
   externalLink?: Prisma.StringNullableWithAggregatesFilter<"Item"> | string | null
   mediaUrl?: Prisma.StringNullableWithAggregatesFilter<"Item"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Item"> | Date | string
@@ -288,7 +288,7 @@ export type ItemScalarWhereWithAggregatesInput = {
 export type ItemCreateInput = {
   title: string
   description: string
-  category?: $Enums.ItemCategory
+  category?: string
   externalLink?: string | null
   mediaUrl?: string | null
   createdAt?: Date | string
@@ -298,7 +298,7 @@ export type ItemUncheckedCreateInput = {
   id?: number
   title: string
   description: string
-  category?: $Enums.ItemCategory
+  category?: string
   externalLink?: string | null
   mediaUrl?: string | null
   createdAt?: Date | string
@@ -307,7 +307,7 @@ export type ItemUncheckedCreateInput = {
 export type ItemUpdateInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
-  category?: Prisma.EnumItemCategoryFieldUpdateOperationsInput | $Enums.ItemCategory
+  category?: Prisma.StringFieldUpdateOperationsInput | string
   externalLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -317,7 +317,7 @@ export type ItemUncheckedUpdateInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
-  category?: Prisma.EnumItemCategoryFieldUpdateOperationsInput | $Enums.ItemCategory
+  category?: Prisma.StringFieldUpdateOperationsInput | string
   externalLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -327,7 +327,7 @@ export type ItemCreateManyInput = {
   id?: number
   title: string
   description: string
-  category?: $Enums.ItemCategory
+  category?: string
   externalLink?: string | null
   mediaUrl?: string | null
   createdAt?: Date | string
@@ -336,7 +336,7 @@ export type ItemCreateManyInput = {
 export type ItemUpdateManyMutationInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
-  category?: Prisma.EnumItemCategoryFieldUpdateOperationsInput | $Enums.ItemCategory
+  category?: Prisma.StringFieldUpdateOperationsInput | string
   externalLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -346,7 +346,7 @@ export type ItemUncheckedUpdateManyInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
-  category?: Prisma.EnumItemCategoryFieldUpdateOperationsInput | $Enums.ItemCategory
+  category?: Prisma.StringFieldUpdateOperationsInput | string
   externalLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -392,10 +392,6 @@ export type ItemSumOrderByAggregateInput = {
 
 export type StringFieldUpdateOperationsInput = {
   set?: string
-}
-
-export type EnumItemCategoryFieldUpdateOperationsInput = {
-  set?: $Enums.ItemCategory
 }
 
 export type NullableStringFieldUpdateOperationsInput = {
@@ -465,7 +461,7 @@ export type $ItemPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     id: number
     title: string
     description: string
-    category: $Enums.ItemCategory
+    category: string
     externalLink: string | null
     mediaUrl: string | null
     createdAt: Date
@@ -895,7 +891,7 @@ export interface ItemFieldRefs {
   readonly id: Prisma.FieldRef<"Item", 'Int'>
   readonly title: Prisma.FieldRef<"Item", 'String'>
   readonly description: Prisma.FieldRef<"Item", 'String'>
-  readonly category: Prisma.FieldRef<"Item", 'ItemCategory'>
+  readonly category: Prisma.FieldRef<"Item", 'String'>
   readonly externalLink: Prisma.FieldRef<"Item", 'String'>
   readonly mediaUrl: Prisma.FieldRef<"Item", 'String'>
   readonly createdAt: Prisma.FieldRef<"Item", 'DateTime'>
