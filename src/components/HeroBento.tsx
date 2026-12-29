@@ -95,8 +95,8 @@ export default function HeroBento({
           {/* Upper Visual Stage: Flat Anime Katana + Top-Left Identity Text */}
           <div className="relative aspect-[16/9] min-h-[300px] w-full overflow-hidden p-6 sm:p-8">
             <Image
-              src="/images/katana-blue-rose-flat.jpg"
-              alt="Blue and rose neon anime katana engraved with KARTHIKEYAN MP"
+              src="/images/katana-blue-rose-line.jpg"
+              alt="Blue and rose neon single-line drawn katana engraved with KARTHIKEYAN MP"
               fill
               priority
               sizes="(max-width: 1024px) 100vw, 760px"
