@@ -243,7 +243,7 @@ export default function PortfolioClient({ initialItems }: { initialItems: Item[]
               className="font-mono text-xs uppercase tracking-widest"
               style={{ color: 'var(--primary-color)' }}
             >
-              Selected Work
+              作品集 // Archive
             </span>
             <h2 className="font-display mt-1 text-3xl font-bold text-white sm:text-4xl">
               Projects &amp; Showcase
@@ -329,7 +329,7 @@ export default function PortfolioClient({ initialItems }: { initialItems: Item[]
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: '-40px' }}
                 transition={{ duration: 0.35, delay: Math.min(idx * 0.05, 0.25) }}
-                className={`bento-card group flex flex-col overflow-hidden rounded-3xl ${
+                className={`bento-card anime-hud-corners group flex flex-col overflow-hidden rounded-3xl ${
                   isFeatured
                     ? 'md:col-span-2 md:grid md:grid-cols-12'
                     : ''

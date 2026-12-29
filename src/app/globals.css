@@ -7,15 +7,15 @@
 }
 
 :root {
-  --bg-dark: #090b12;
-  --bg-surface: rgba(255, 255, 255, 0.035);
-  --bg-card: rgba(255, 255, 255, 0.03);
-  --primary-color: #00f2fe;
-  --secondary-color: #4facfe;
-  --accent-color: #ff0844;
-  --text-main: #f4f6fb;
-  --text-muted: #98a2b3;
-  --card-border: rgba(255, 255, 255, 0.09);
+  --bg-dark: #070910;
+  --bg-surface: rgba(12, 16, 28, 0.72);
+  --bg-card: rgba(13, 17, 29, 0.68);
+  --primary-color: #00d5ff;
+  --secondary-color: #fec87c;
+  --accent-color: #ff7b00;
+  --text-main: #f4f7fc;
+  --text-muted: #9aa4b8;
+  --card-border: rgba(255, 255, 255, 0.11);
 }
 
 @layer base {
@@ -53,23 +53,67 @@
   border: 1px solid var(--card-border);
 }
 
+/* Anime HUD System Card */
 .bento-card {
+  position: relative;
   background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.055) 0%,
-    rgba(255, 255, 255, 0.02) 100%
+    160deg,
+    rgba(16, 21, 36, 0.78) 0%,
+    rgba(9, 12, 21, 0.86) 100%
   );
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  border: 1px solid var(--card-border);
+  border: 1px solid rgba(255, 255, 255, 0.11);
   box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.07),
-    0 20px 50px -20px rgba(0, 0, 0, 0.65);
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.08),
+    0 22px 55px -22px rgba(0, 0, 0, 0.85);
   transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
 }
 
 .bento-card:hover {
-  border-color: color-mix(in srgb, var(--primary-color) 40%, rgba(255, 255, 255, 0.14));
+  border-color: color-mix(in srgb, var(--primary-color) 55%, rgba(255, 255, 255, 0.2));
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.12),
+    0 0 28px -10px color-mix(in srgb, var(--primary-color) 35%, transparent),
+    0 24px 55px -22px rgba(0, 0, 0, 0.9);
+}
+
+/* Anime corner HUD brackets */
+.anime-hud-corners::before,
+.anime-hud-corners::after {
+  content: '';
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+  z-index: 20;
+  transition: opacity 0.25s ease;
+}
+
+.anime-hud-corners::before {
+  top: 8px;
+  left: 8px;
+  border-top: 2px solid var(--primary-color);
+  border-left: 2px solid var(--primary-color);
+  opacity: 0.7;
+}
+
+.anime-hud-corners::after {
+  bottom: 8px;
+  right: 8px;
+  border-bottom: 2px solid var(--accent-color);
+  border-right: 2px solid var(--accent-color);
+  opacity: 0.7;
+}
+
+.anime-speedlines {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 255, 255, 0.015) 0px,
+    rgba(255, 255, 255, 0.015) 1px,
+    transparent 1px,
+    transparent 14px
+  );
 }
 
 .gradient-text {
@@ -88,25 +132,30 @@
   content: '';
   position: absolute;
   top: 0;
-  left: -100%;
+  left: -120%;
   width: 100%;
   height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
-  transition: left 0.55s ease;
+  background: linear-gradient(
+    110deg,
+    transparent,
+    rgba(255, 255, 255, 0.28),
+    transparent
+  );
+  transition: left 0.5s ease;
 }
 
 .glow-on-hover:hover::before {
-  left: 100%;
+  left: 120%;
 }
 
-/* Subtle architectural dot/grid backdrop */
+/* Subtle architectural anime grid backdrop */
 .bg-grid-pattern {
   background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    linear-gradient(to right, rgba(0, 213, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 213, 255, 0.04) 1px, transparent 1px);
   background-size: 48px 48px;
-  mask-image: radial-gradient(ellipse 80% 70% at 50% 20%, #000 40%, transparent 100%);
-  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 20%, #000 40%, transparent 100%);
+  mask-image: radial-gradient(ellipse 85% 75% at 50% 20%, #000 45%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 20%, #000 45%, transparent 100%);
 }
 
 /* ── LIVE WALLPAPER & AESTHETIC OVERLAY ── */
@@ -134,7 +183,7 @@
   z-index: 0;
   background:
     radial-gradient(circle at center, transparent 15%, var(--bg-dark) 100%),
-    linear-gradient(to bottom, rgba(0, 0, 0, 0.25) 0%, transparent 45%, var(--bg-dark) 100%);
+    linear-gradient(to bottom, rgba(7, 9, 16, 0.35) 0%, transparent 45%, var(--bg-dark) 100%);
   opacity: var(--bg-overlay-opacity, 1.0);
   pointer-events: none;
 }

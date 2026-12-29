@@ -66,7 +66,7 @@ export default function AcademicClient({ items }: { items: AcademicEntry[] }) {
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4 }}
-        className="bento-card mb-10 rounded-3xl p-6 sm:p-10"
+        className="bento-card anime-hud-corners anime-speedlines mb-10 rounded-3xl p-6 sm:p-10"
       >
         <Link
           href="/"
@@ -82,7 +82,7 @@ export default function AcademicClient({ items }: { items: AcademicEntry[] }) {
               className="font-mono text-xs uppercase tracking-widest"
               style={{ color: 'var(--primary-color)' }}
             >
-              Academic Curriculum
+              学術記録 // Academic Curriculum
             </span>
             <h1 className="font-display mt-1 text-4xl font-extrabold text-white sm:text-5xl">
               <span className="gradient-text">Academic</span> Profile
