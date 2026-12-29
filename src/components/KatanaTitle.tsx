@@ -7,220 +7,249 @@ type KatanaTitleProps = {
 
 export default function KatanaTitle({ greetingColor, displayName }: KatanaTitleProps) {
   const upperName = displayName.toUpperCase();
-  const largeFontSize =
-    upperName.length > 14 ? 26 : upperName.length > 10 ? 32 : upperName.length > 7 ? 38 : 44;
+  const nameFontSize =
+    upperName.length > 14 ? 30 : upperName.length > 10 ? 36 : upperName.length > 7 ? 42 : 48;
 
   return (
-    <h1 className="flex flex-col items-start gap-2.5 select-none" aria-label={`Hi, I'm ${displayName}`}>
-      {/* Small Wakizashi Sword for "HI, I'M" */}
+    <h1 className="flex flex-col items-start gap-1 select-none" aria-label={`Hi, I'm ${displayName}`}>
+      {/* Small Slender Anime Katana + "HI, I'M" */}
       <svg
-        viewBox="0 0 320 56"
-        className="h-11 w-full max-w-[270px] overflow-visible drop-shadow-[0_6px_18px_rgba(0,0,0,0.65)] sm:h-12 sm:max-w-[300px]"
+        viewBox="0 0 360 68"
+        className="h-auto w-full max-w-[300px] overflow-visible drop-shadow-[0_6px_18px_rgba(0,0,0,0.85)] sm:max-w-[330px]"
         role="img"
         aria-label="Hi, I'm"
       >
         <defs>
-          <linearGradient id="small-hilt" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#9f1239" />
-            <stop offset="50%" stopColor="#be123c" />
-            <stop offset="100%" stopColor="#4c0519" />
+          <linearGradient id="small-flame-grad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor="#fb7185" />
+            <stop offset="55%" stopColor="#f472b6" />
+            <stop offset="100%" stopColor="#fbcfe8" />
           </linearGradient>
-          <linearGradient id="small-gold" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#fde68a" />
-            <stop offset="50%" stopColor="#d97706" />
-            <stop offset="100%" stopColor="#78350f" />
-          </linearGradient>
-          <linearGradient id="small-blade-top" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#f8fafc" />
-            <stop offset="55%" stopColor="#cbd5e1" />
-            <stop offset="100%" stopColor="#94a3b8" />
-          </linearGradient>
-          <linearGradient id="small-blade-bottom" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#94a3b8" />
-            <stop offset="100%" stopColor="#475569" />
-          </linearGradient>
-          <filter id="small-glow" x="-10%" y="-40%" width="120%" height="180%">
-            <feDropShadow dx="0" dy="0" stdDeviation="2.5" floodColor="#f472b6" floodOpacity="0.55" />
+          <filter id="small-neon" x="-20%" y="-60%" width="140%" height="220%">
+            <feDropShadow dx="0" dy="0" stdDeviation="3" floodColor="#f472b6" floodOpacity="0.8" />
           </filter>
         </defs>
 
-        {/* Pommel cap (Kashira) */}
-        <rect x="6" y="20" width="8" height="16" rx="2.5" fill="url(#small-gold)" />
-
-        {/* Crimson Tsuka Hilt */}
-        <rect x="13" y="21" width="56" height="14" rx="2" fill="url(#small-hilt)" />
-        {/* Diamond wrap pattern */}
-        <path
-          d="M17 21 L25 35 M29 21 L37 35 M41 21 L49 35 M53 21 L61 35 M25 21 L17 35 M37 21 L29 35 M49 21 L41 35 M61 21 L53 35"
-          stroke="#270611"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-          opacity="0.7"
-        />
-
-        {/* Tsuba Guard */}
-        <ellipse cx="73" cy="28" rx="4.5" ry="18" fill="url(#small-gold)" stroke="#451a03" strokeWidth="1" />
-        <ellipse cx="73" cy="28" rx="2" ry="12" fill="none" stroke="#fef3c7" strokeWidth="0.7" opacity="0.6" />
-
-        {/* Habaki Collar */}
-        <rect x="77" y="17.5" width="14" height="21" rx="1" fill="url(#small-gold)" stroke="#78350f" strokeWidth="0.8" />
-
-        {/* Blade glow edge */}
-        <path
-          d="M91 16.5 L286 16.5 L312 27.5"
-          fill="none"
-          stroke="#f9a8d4"
-          strokeWidth="1.6"
-          filter="url(#small-glow)"
-        />
-
-        {/* Polished Steel Blade (Upper bevel + Lower bevel) */}
-        <path
-          d="M91 16.5 L286 16.5 L312 27.5 L289 29 L91 29 Z"
-          fill="url(#small-blade-top)"
-        />
-        <path
-          d="M91 29 L289 29 L312 27.5 L286 39.5 L91 39.5 Z"
-          fill="url(#small-blade-bottom)"
-        />
-        {/* Shinogi ridge highlight */}
-        <line x1="91" y1="29" x2="294" y2="28.5" stroke="#ffffff" strokeWidth="0.9" opacity="0.65" />
-
-        {/* Engraved "HI, I'M" inside blade */}
+        {/* "HI, I'M" crisp anime lettering above the slender blade */}
         <text
-          x="185"
+          x="128"
           y="33"
-          textAnchor="middle"
           fontFamily="var(--font-outfit), Outfit, sans-serif"
           fontWeight="800"
-          fontSize="14.5"
-          letterSpacing="3.5"
-          fill={greetingColor && greetingColor !== 'inherit' ? '#1e1b2e' : '#0f172a'}
-          stroke="#ffffff"
-          strokeWidth="0.4"
-          paintOrder="stroke"
+          fontSize="16"
+          letterSpacing="5"
+          fill={greetingColor && greetingColor !== 'inherit' ? greetingColor : '#fec87c'}
         >
           HI, I&apos;M
         </text>
+
+        {/* Subtle flowing sakura/flame wisps behind small blade */}
+        <path
+          d="M 122 44 Q 165 36 205 43 T 285 37 Q 315 33 340 24"
+          fill="none"
+          stroke="url(#small-flame-grad)"
+          strokeWidth="1.6"
+          opacity="0.5"
+        />
+
+        {/* Kashira cap */}
+        <rect x="12" y="42.5" width="7" height="10" rx="1.2" fill="#090b12" stroke="#f9a8d4" strokeWidth="1.2" />
+
+        {/* Slender Tsuka Handle (dark with pink/gold diamond cutouts like Pic 2) */}
+        <path d="M 19 43 L 94 45.5 L 94 54.5 L 19 52 Z" fill="#090b12" stroke="#f9a8d4" strokeWidth="1.2" />
+        {[28, 39, 50, 61, 72, 83].map((cx, i) => {
+          const cy = 47.6 + i * 0.42;
+          return (
+            <polygon
+              key={cx}
+              points={`${cx},${cy - 2.6} ${cx + 3.6},${cy} ${cx},${cy + 2.6} ${cx - 3.6},${cy}`}
+              fill="#f472b6"
+              opacity="0.9"
+            />
+          );
+        })}
+
+        {/* Thin Flat Anime Tsuba Guard */}
+        <rect x="94" y="36" width="4.2" height="28" rx="1.4" fill="#090b12" stroke="#fbcfe8" strokeWidth="1.2" />
+
+        {/* Habaki Collar */}
+        <rect x="98.2" y="44.8" width="11" height="10.4" fill="#090b12" stroke="#f9a8d4" strokeWidth="1.1" />
+
+        {/* Razor-Slender Curved Blade (Dark obsidian core + glowing wavy Hamon edge) */}
+        <path
+          d="M 109 45 Q 225 53 344 29 L 328 36 Q 224 58 109 50.5 Z"
+          fill="#0b0e17"
+          stroke="#fbcfe8"
+          strokeWidth="1.1"
+        />
+        <path
+          d="M 109 50.5 Q 224 58 328 36 L 344 29 Q 335 37 325 40 Q 222 62 109 55 Z"
+          fill="url(#small-flame-grad)"
+          filter="url(#small-neon)"
+        />
+        {/* Wavy Gunome Hamon Line */}
+        <path
+          d="M 113 50 Q 125 47 137 51 T 161 52 T 185 52 T 209 51 T 233 49 T 257 46 T 281 42 T 305 37 T 326 34"
+          fill="none"
+          stroke="#090b12"
+          strokeWidth="1.2"
+        />
       </svg>
 
-      {/* Large Katana Sword for Display Name ("KARTHIK") */}
+      {/* Large Slender Anime Katana + Display Name ("KARTHIK") */}
       <svg
-        viewBox="0 0 680 124"
-        className="h-auto w-full max-w-[600px] overflow-visible drop-shadow-[0_12px_28px_rgba(0,0,0,0.75)]"
+        viewBox="0 0 740 128"
+        className="h-auto w-full max-w-[660px] overflow-visible drop-shadow-[0_12px_28px_rgba(0,0,0,0.85)]"
         role="img"
         aria-label={displayName}
       >
         <defs>
-          <linearGradient id="large-hilt" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#be123c" />
-            <stop offset="45%" stopColor="#9f1239" />
-            <stop offset="100%" stopColor="#3f0616" />
+          <linearGradient id="anime-name-text" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor="#ffffff" />
+            <stop offset="55%" stopColor="#a5f3fc" />
+            <stop offset="100%" stopColor="#f472b6" />
           </linearGradient>
-          <linearGradient id="large-gold" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#fef08a" />
-            <stop offset="45%" stopColor="#f59e0b" />
-            <stop offset="100%" stopColor="#78350f" />
+          <linearGradient id="anime-blade-edge" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor="var(--primary-color, #00d5ff)" />
+            <stop offset="65%" stopColor="#f472b6" />
+            <stop offset="100%" stopColor="#fb7185" />
           </linearGradient>
-          <linearGradient id="large-blade-top" x1="0" y1="0" x2="1" y2="0.4">
-            <stop offset="0%" stopColor="#f8fafc" />
-            <stop offset="45%" stopColor="#e2e8f0" />
-            <stop offset="85%" stopColor="#cbd5e1" />
-            <stop offset="100%" stopColor="#94a3b8" />
+          <linearGradient id="anime-flame-wisp" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor="#fb7185" stopOpacity="0.85" />
+            <stop offset="60%" stopColor="#f97316" stopOpacity="0.7" />
+            <stop offset="100%" stopColor="var(--primary-color, #00d5ff)" stopOpacity="0.8" />
           </linearGradient>
-          <linearGradient id="large-blade-bottom" x1="0" y1="0" x2="1" y2="0.4">
-            <stop offset="0%" stopColor="#94a3b8" />
-            <stop offset="60%" stopColor="#64748b" />
-            <stop offset="100%" stopColor="#475569" />
-          </linearGradient>
-          <linearGradient id="large-name-fill" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stopColor="#090d16" />
-            <stop offset="50%" stopColor="#0f172a" />
-            <stop offset="100%" stopColor="#090d16" />
-          </linearGradient>
-          <filter id="large-edge-glow" x="-10%" y="-40%" width="120%" height="180%">
-            <feDropShadow dx="0" dy="0" stdDeviation="4" floodColor="var(--primary-color, #00d5ff)" floodOpacity="0.7" />
+          <filter id="katana-neon-glow" x="-15%" y="-50%" width="130%" height="200%">
+            <feDropShadow dx="0" dy="0" stdDeviation="4" floodColor="var(--primary-color, #00d5ff)" floodOpacity="0.75" />
           </filter>
         </defs>
 
-        {/* Pommel cap (Kashira) */}
-        <rect x="6" y="45" width="15" height="34" rx="4" fill="url(#large-gold)" stroke="#451a03" strokeWidth="1.2" />
-
-        {/* Samegawa / Hilt Core + Crimson Ito Wrap */}
-        <rect x="20" y="47" width="122" height="30" rx="3" fill="#e7d7c1" />
-        <rect x="20" y="47" width="122" height="30" rx="3" fill="url(#large-hilt)" opacity="0.92" />
-        {/* Criss-cross diamond Ito wrap */}
+        {/* Swirling Anime Energy & Flame Wisps Around Blade (Pic 5 style) */}
         <path
-          d="M28 47 L44 77 M50 47 L66 77 M72 47 L88 77 M94 47 L110 77 M116 47 L132 77
-             M44 47 L28 77 M66 47 L50 77 M88 47 L72 77 M110 47 L94 77 M132 47 L116 77"
-          stroke="#270611"
-          strokeWidth="4.2"
-          strokeLinecap="round"
-        />
-        {/* Diamond samegawa knots */}
-        {[36, 58, 80, 102, 124].map((cx) => (
-          <polygon
-            key={cx}
-            points={`${cx},56 ${cx + 5},62 ${cx},68 ${cx - 5},62`}
-            fill="#f5ebe0"
-            opacity="0.72"
-          />
-        ))}
-
-        {/* Ornate Golden Tsuba Guard */}
-        <ellipse cx="149" cy="62" rx="9" ry="42" fill="url(#large-gold)" stroke="#451a03" strokeWidth="1.5" />
-        <ellipse cx="149" cy="62" rx="4.5" ry="30" fill="none" stroke="#fef3c7" strokeWidth="1" opacity="0.65" />
-
-        {/* Golden Habaki Blade Collar */}
-        <rect x="157" y="36" width="28" height="52" rx="2" fill="url(#large-gold)" stroke="#78350f" strokeWidth="1.2" />
-        <line x1="164" y1="38" x2="164" y2="86" stroke="#fef3c7" strokeWidth="1" opacity="0.45" />
-        <line x1="178" y1="38" x2="178" y2="86" stroke="#78350f" strokeWidth="1.2" opacity="0.6" />
-
-        {/* Glowing Anime Katana Edge Aura */}
-        <path
-          d="M185 33 Q400 31 605 33 L666 56"
+          d="M 218 83 C 275 56, 330 62, 378 79 C 430 98, 492 52, 560 64 C 618 74, 675 45, 720 34"
           fill="none"
-          stroke="var(--primary-color, #00d5ff)"
+          stroke="url(#anime-flame-wisp)"
           strokeWidth="2.6"
-          filter="url(#large-edge-glow)"
-        />
-
-        {/* Polished Steel Blade (Upper half + Lower bevel + Kissaki tip) */}
-        <path
-          d="M185 33 Q400 31 605 33 L666 56 L612 63 Q400 61 185 62 Z"
-          fill="url(#large-blade-top)"
-        />
-        <path
-          d="M185 62 Q400 61 612 63 L666 56 L608 89 Q400 90 185 91 Z"
-          fill="url(#large-blade-bottom)"
-        />
-
-        {/* Shinogi crisp center ridge + Yokote tip line */}
-        <path
-          d="M185 62 Q400 61 612 63"
-          fill="none"
-          stroke="#ffffff"
-          strokeWidth="1.4"
+          strokeLinecap="round"
           opacity="0.7"
         />
-        <line x1="605" y1="33" x2="612" y2="63" stroke="#ffffff" strokeWidth="1.1" opacity="0.6" />
+        <path
+          d="M 235 95 C 295 112, 365 98, 425 84 C 495 68, 555 96, 622 72 C 668 56, 700 48, 722 36"
+          fill="none"
+          stroke="#fb7185"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          opacity="0.55"
+        />
+        {/* Floating anime sparks / petal shards */}
+        <polygon points="318,52 326,48 322,55" fill="#fb7185" opacity="0.85" />
+        <polygon points="484,42 493,37 488,45" fill="var(--primary-color, #00d5ff)" opacity="0.85" />
+        <polygon points="614,32 624,28 618,36" fill="#fec87c" opacity="0.85" />
 
-        {/* Engraved Name Forged Along the Blade */}
+        {/* Large Crisp Display Name Sitting Above the Slender Curved Katana */}
         <text
-          x="396"
-          y="75"
-          textAnchor="middle"
+          x="232"
+          y="61"
           fontFamily="var(--font-outfit), Outfit, sans-serif"
           fontWeight="900"
-          fontSize={largeFontSize}
-          letterSpacing="5"
-          fill="url(#large-name-fill)"
-          stroke="#f8fafc"
-          strokeWidth="0.9"
+          fontSize={nameFontSize}
+          letterSpacing="6"
+          fill="url(#anime-name-text)"
+          stroke="#070910"
+          strokeWidth="4"
           paintOrder="stroke"
         >
           {upperName}
         </text>
+
+        {/* Kashira Pommel Cap */}
+        <path
+          d="M 14 75 L 26 76 L 26 90 L 14 89 Z"
+          fill="#090b12"
+          stroke="#e2e8f0"
+          strokeWidth="1.5"
+        />
+        <circle cx="20" cy="82.5" r="1.8" fill="#f472b6" />
+
+        {/* Slender Tsuka Handle (27% of sword length, narrow & graceful like Pic 2 & 4) */}
+        <path
+          d="M 26 76 Q 110 83 194 81 L 194 94 Q 110 96 26 89 Z"
+          fill="#090b12"
+          stroke="#e2e8f0"
+          strokeWidth="1.5"
+        />
+        {/* Glowing Neon Diamond Ito Cutouts */}
+        {[39, 55, 71, 87, 103, 119, 135, 151, 167, 182].map((cx, i) => {
+          const cy = 83 + Math.sin((i / 9) * Math.PI) * 3.8 + i * 0.28;
+          return (
+            <polygon
+              key={cx}
+              points={`${cx},${cy - 3.8} ${cx + 5},${cy} ${cx},${cy + 3.8} ${cx - 5},${cy}`}
+              fill={i % 3 === 0 ? 'var(--primary-color, #00d5ff)' : '#f472b6'}
+              opacity="0.92"
+            />
+          );
+        })}
+
+        {/* Sakura Blossom Charm & Flowing Ribbon on Hilt (Pic 2 detail) */}
+        <g transform="translate(56, 76)">
+          <path d="M 0 0 Q 26 -14 54 -6" fill="none" stroke="#f9a8d4" strokeWidth="1.4" opacity="0.85" />
+          <path d="M 0 0 Q 22 -5 44 2" fill="none" stroke="#f472b6" strokeWidth="1.2" opacity="0.7" />
+          {[0, 72, 144, 216, 288].map((deg) => (
+            <ellipse
+              key={deg}
+              cx="0"
+              cy="-5.5"
+              rx="2.6"
+              ry="4.2"
+              fill="#f472b6"
+              stroke="#fdf2f8"
+              strokeWidth="0.7"
+              transform={`rotate(${deg})`}
+            />
+          ))}
+          <circle cx="0" cy="0" r="2" fill="#fef08a" />
+        </g>
+
+        {/* Thin Flat Anime Tsuba Guard (Perpendicular to blade tangent) */}
+        <g transform="translate(196, 87.5) rotate(3)">
+          <rect x="-3" y="-22" width="6" height="44" rx="2" fill="#090b12" stroke="#f8fafc" strokeWidth="1.6" />
+          <line x1="0" y1="-17" x2="0" y2="17" stroke="var(--primary-color, #00d5ff)" strokeWidth="1.2" opacity="0.8" />
+        </g>
+
+        {/* Habaki Collar */}
+        <path
+          d="M 199 80.5 L 217 80.8 L 217 95.2 L 199 95 Z"
+          fill="#090b12"
+          stroke="#fec87c"
+          strokeWidth="1.4"
+        />
+
+        {/* Razor-Slender Curved Katana Blade (72% of sword, dark spine + glowing wavy hamon edge) */}
+        {/* Upper Dark Obsidian Spine (Mune to Hamon) */}
+        <path
+          d="M 217 80.8 Q 470 94 720 34 L 688 46 Q 468 98 217 87.5 Z"
+          fill="#090d16"
+          stroke="#f1f5f9"
+          strokeWidth="1.35"
+        />
+
+        {/* Glowing Wavy Gunome Edge (Hamon to Ha + Razor Kissaki Tip) */}
+        <path
+          d="M 217 87.5 Q 468 98 688 46 L 720 34 Q 704 51 686 55 Q 468 107 217 95.2 Z"
+          fill="url(#anime-blade-edge)"
+          filter="url(#katana-neon-glow)"
+        />
+
+        {/* Crisp Wavy Hamon Ridge Line */}
+        <path
+          d="M 222 87 Q 238 83 254 88 T 286 90 T 318 92 T 350 93 T 382 93 T 414 92 T 446 90 T 478 87 T 510 83 T 542 78 T 574 72 T 606 65 T 638 58 T 670 50 L 688 46"
+          fill="none"
+          stroke="#070910"
+          strokeWidth="1.6"
+        />
+        {/* Sharp Yokote Tip Separator */}
+        <line x1="688" y1="42" x2="686" y2="55" stroke="#ffffff" strokeWidth="1.1" opacity="0.85" />
       </svg>
     </h1>
   );
