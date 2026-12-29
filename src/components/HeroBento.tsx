@@ -72,8 +72,8 @@ export default function HeroBento({
   };
 
   return (
-    <section className="relative mx-auto w-full max-w-6xl px-4 pt-8 pb-6 sm:px-6 sm:pt-12">
-      {/* Ambient radial glow */}
+    <section className="relative mx-auto w-full max-w-6xl px-4 pt-6 pb-6 sm:px-6 sm:pt-8">
+      {/* Ambient sunset/indigo glow */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -top-10 right-10 -z-10 rounded-full blur-3xl"
@@ -81,75 +81,93 @@ export default function HeroBento({
           width: 'var(--ambient-size, 420px)',
           height: 'var(--ambient-size, 420px)',
           background:
-            'radial-gradient(circle, color-mix(in srgb, var(--ambient-color, var(--primary-color)) calc(var(--ambient-opacity, 0.15) * 100%), transparent) 0%, transparent 70%)',
+            'radial-gradient(circle, color-mix(in srgb, var(--ambient-color, #ff7b00) calc(var(--ambient-opacity, 0.18) * 100%), transparent) 0%, transparent 70%)',
         }}
       />
 
+      {/* Full-Width Unobstructed 16:9 Anime Dragon & Engraved Katana Hero Banner */}
+      <motion.div
+        initial={{ opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+        className="bento-card anime-hud-corners relative mb-5 overflow-hidden rounded-3xl"
+      >
+        <div className="relative aspect-[16/9] w-full">
+          <Image
+            src="/images/hero-banner-dragon.jpg"
+            alt="Jade-green Japanese dragon above Mount Fuji, torii gate, crossed swords, and katana engraved with KARTHIKEYAN MP"
+            fill
+            priority
+            sizes="(max-width: 1200px) 100vw, 1152px"
+            className="object-cover object-center"
+          />
+
+          {/* Subtle edge vignette without covering katana engraving or dragon */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(180deg, rgba(7,9,16,0.32) 0%, transparent 24%, transparent 78%, rgba(7,9,16,0.48) 100%)',
+            }}
+          />
+
+          <div className="absolute top-4 left-4 z-10 flex items-center gap-2">
+            <span
+              className="inline-flex items-center gap-2 rounded-full border px-3 py-1 font-mono text-[10px] font-semibold tracking-widest uppercase backdrop-blur-md sm:text-[11px]"
+              style={{
+                borderColor: 'rgba(254, 200, 124, 0.45)',
+                background: 'rgba(7, 9, 16, 0.62)',
+                color: '#fec87c',
+              }}
+            >
+              <Flame size={12} className="text-orange-400" />
+              龍 // RYU-ARCHIVE BANNER
+            </span>
+          </div>
+        </div>
+      </motion.div>
+
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        {/* Main Anime Dragon Key-Visual Hero Card */}
+        {/* Identity & Bio Card */}
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-          className="bento-card anime-hud-corners relative flex min-h-[390px] flex-col justify-between overflow-hidden rounded-3xl p-6 sm:p-9 lg:col-span-8"
+          transition={{ duration: 0.45, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
+          className="bento-card anime-hud-corners anime-speedlines relative flex flex-col justify-between overflow-hidden rounded-3xl p-6 sm:p-8 lg:col-span-8"
         >
-          {/* Anime Chinese Dragon Key Visual Artwork */}
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
-            <Image
-              src="/images/anime-dragon-hero.jpg"
-              alt="Anime Chinese Dragon artwork"
-              fill
-              priority
-              sizes="(max-width: 1024px) 100vw, 760px"
-              className="object-cover object-right opacity-85 transition-transform duration-700"
-            />
-            {/* Dark readability gradient over left text area */}
-            <div
-              className="absolute inset-0"
-              style={{
-                background:
-                  'linear-gradient(95deg, rgba(7, 9, 16, 0.94) 0%, rgba(7, 9, 16, 0.82) 45%, rgba(7, 9, 16, 0.25) 100%), linear-gradient(180deg, rgba(7, 9, 16, 0.2) 0%, rgba(7, 9, 16, 0.65) 100%)',
-              }}
-            />
-          </div>
-
-          <div className="relative z-10 max-w-xl">
-            {/* Top anime HUD eyebrow row */}
-            <div className="mb-5 flex flex-wrap items-center gap-2.5">
+          <div>
+            <div className="mb-4 flex flex-wrap items-center gap-2.5">
               <span
-                className="inline-flex items-center gap-2 rounded-full border px-3.5 py-1 font-mono text-[11px] font-semibold tracking-wider uppercase backdrop-blur-md"
+                className="inline-flex items-center gap-2 rounded-full border px-3.5 py-1 font-mono text-[11px] font-semibold tracking-wider uppercase"
                 style={{
                   borderColor: 'color-mix(in srgb, var(--primary-color) 45%, transparent)',
-                  background: 'rgba(7, 9, 16, 0.65)',
+                  background: 'rgba(7, 9, 16, 0.55)',
                   color: 'var(--primary-color)',
                 }}
               >
-                <Flame size={12} style={{ color: 'var(--accent-color)' }} />
-                覚醒 // RYU-SYSTEM ONLINE
+                <span className="h-2 w-2 animate-pulse rounded-full bg-amber-400" />
+                覚醒 // SYSTEM ONLINE
               </span>
               {hasLongBio && <BioModal fullBio={rawSubtitle} />}
             </div>
 
-            {/* Headline */}
-            <h1 className="font-display text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl">
+            <h1 className="font-display text-3xl font-extrabold tracking-tight sm:text-5xl">
               <span
-                className="block text-lg font-semibold tracking-wide uppercase sm:text-xl"
-                style={{ color: profile.greetingColor || 'var(--secondary-color)' }}
+                className="block text-base font-semibold tracking-wide uppercase sm:text-lg"
+                style={{ color: profile.greetingColor || '#fec87c' }}
               >
                 Hi, I&apos;m
               </span>
-              <span className="gradient-text mt-1 block drop-shadow-[0_4px_24px_rgba(0,213,255,0.28)]">
-                {displayName}
-              </span>
+              <span className="gradient-text mt-1 block">{displayName}</span>
             </h1>
 
-            <p className="mt-4 max-w-lg text-sm leading-relaxed text-white/85 sm:text-base">
+            <p className="mt-4 max-w-2xl text-sm leading-relaxed text-white/80 sm:text-base">
               {firstLine}
             </p>
           </div>
 
-          {/* Actions + Socials */}
-          <div className="relative z-10 mt-8 flex flex-col gap-5 border-t border-white/10 pt-5">
+          <div className="mt-7 flex flex-col gap-5 border-t border-white/10 pt-5">
             <div className="flex flex-wrap items-center gap-3">
               <Link
                 href="/academic"
@@ -171,9 +189,9 @@ export default function HeroBento({
                     href={profile.resumeUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="glow-on-hover inline-flex items-center gap-2 rounded-full border px-4 py-2.5 text-sm font-semibold backdrop-blur-md transition-all hover:-translate-y-0.5"
+                    className="glow-on-hover inline-flex items-center gap-2 rounded-full border px-4 py-2.5 text-sm font-semibold transition-all hover:-translate-y-0.5"
                     style={{
-                      background: 'var(--hero-secondary-bg, rgba(7,9,16,0.6))',
+                      background: 'var(--hero-secondary-bg, rgba(7,9,16,0.55))',
                       color: 'var(--hero-secondary-text, var(--primary-color))',
                       borderColor: 'var(--hero-secondary-text, rgba(255,255,255,0.25))',
                     }}
@@ -184,7 +202,7 @@ export default function HeroBento({
                   <a
                     href={profile.resumeUrl}
                     download
-                    className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/45 px-4 py-2.5 text-sm font-medium text-white/90 backdrop-blur-md transition-all hover:-translate-y-0.5 hover:border-white/40 hover:text-white"
+                    className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-4 py-2.5 text-sm font-medium text-white/90 transition-all hover:-translate-y-0.5 hover:border-white/40 hover:text-white"
                   >
                     <Download size={15} />
                     Download CV
@@ -196,7 +214,7 @@ export default function HeroBento({
                 <button
                   type="button"
                   onClick={copyEmail}
-                  className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/20 bg-black/45 px-4 py-2.5 font-mono text-xs text-white/85 backdrop-blur-md transition-all hover:border-white/40 hover:text-white"
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/20 bg-white/5 px-4 py-2.5 font-mono text-xs text-white/85 transition-all hover:border-white/40 hover:text-white"
                   title={`Copy ${profile.email}`}
                 >
                   {copied ? (
@@ -226,9 +244,9 @@ export default function HeroBento({
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="LinkedIn"
-                    className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 backdrop-blur-md transition-all hover:-translate-y-0.5 hover:scale-105"
+                    className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 transition-all hover:-translate-y-0.5 hover:scale-105"
                     style={{
-                      background: 'var(--social-bg, rgba(7,9,16,0.6))',
+                      background: 'var(--social-bg, rgba(255,255,255,0.05))',
                       color: 'var(--social-color, var(--text-muted))',
                     }}
                   >
@@ -241,9 +259,9 @@ export default function HeroBento({
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="GitHub"
-                    className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 backdrop-blur-md transition-all hover:-translate-y-0.5 hover:scale-105"
+                    className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 transition-all hover:-translate-y-0.5 hover:scale-105"
                     style={{
-                      background: 'var(--social-bg, rgba(7,9,16,0.6))',
+                      background: 'var(--social-bg, rgba(255,255,255,0.05))',
                       color: 'var(--social-color, var(--text-muted))',
                     }}
                   >
@@ -256,9 +274,9 @@ export default function HeroBento({
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="X (Twitter)"
-                    className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 backdrop-blur-md transition-all hover:-translate-y-0.5 hover:scale-105"
+                    className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 transition-all hover:-translate-y-0.5 hover:scale-105"
                     style={{
-                      background: 'var(--social-bg, rgba(7,9,16,0.6))',
+                      background: 'var(--social-bg, rgba(255,255,255,0.05))',
                       color: 'var(--social-color, var(--text-muted))',
                     }}
                   >
@@ -270,9 +288,9 @@ export default function HeroBento({
                     href={`mailto:${profile.email.trim()}`}
                     aria-label="Email"
                     title={`Email ${profile.email}`}
-                    className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 backdrop-blur-md transition-all hover:-translate-y-0.5 hover:scale-105"
+                    className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 transition-all hover:-translate-y-0.5 hover:scale-105"
                     style={{
-                      background: 'var(--social-bg, rgba(7,9,16,0.6))',
+                      background: 'var(--social-bg, rgba(255,255,255,0.05))',
                       color: 'var(--social-color, var(--text-muted))',
                     }}
                   >
@@ -291,9 +309,9 @@ export default function HeroBento({
                       rel="noopener noreferrer"
                       aria-label="Phone / WhatsApp"
                       title={raw}
-                      className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 backdrop-blur-md transition-all hover:-translate-y-0.5 hover:scale-105"
+                      className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 transition-all hover:-translate-y-0.5 hover:scale-105"
                       style={{
-                        background: 'var(--social-bg, rgba(7,9,16,0.6))',
+                        background: 'var(--social-bg, rgba(255,255,255,0.05))',
                         color: 'var(--social-color, var(--text-muted))',
                       }}
                     >
@@ -310,7 +328,7 @@ export default function HeroBento({
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.45, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
           className="bento-card anime-hud-corners anime-speedlines flex flex-col items-center justify-between rounded-3xl p-6 sm:p-7 lg:col-span-4"
         >
           <div className="flex w-full items-center justify-between font-mono text-[11px] uppercase tracking-widest">
@@ -321,8 +339,8 @@ export default function HeroBento({
           <div
             className="relative my-5 shrink-0 rounded-full"
             style={{
-              width: 'min(var(--profile-size, 220px), 225px)',
-              height: 'min(var(--profile-size, 220px), 225px)',
+              width: 'min(var(--profile-size, 210px), 215px)',
+              height: 'min(var(--profile-size, 210px), 215px)',
               padding: 'var(--ring-padding, 5px)',
               background: 'linear-gradient(135deg, var(--primary-color), var(--accent-color))',
               boxShadow:
@@ -377,7 +395,7 @@ export default function HeroBento({
       <motion.div
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.45, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
+        transition={{ duration: 0.45, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
         className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3"
       >
         <div className="bento-card anime-speedlines flex items-start gap-4 rounded-2xl p-5">

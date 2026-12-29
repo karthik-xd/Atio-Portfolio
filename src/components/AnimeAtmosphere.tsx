@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-type Particle = {
+type LeafParticle = {
   x: number;
   y: number;
   vx: number;
@@ -10,7 +10,9 @@ type Particle = {
   size: number;
   alpha: number;
   phase: number;
-  isGold: boolean;
+  rot: number;
+  vRot: number;
+  paletteIndex: number;
 };
 
 export default function AnimeAtmosphere() {
@@ -44,21 +46,21 @@ export default function AnimeAtmosphere() {
     };
     window.addEventListener('resize', onResize);
 
-    const styles = getComputedStyle(document.documentElement);
-    const primary = styles.getPropertyValue('--primary-color').trim() || '#00d5ff';
-    const gold = styles.getPropertyValue('--secondary-color').trim() || '#fec87c';
-    const accent = styles.getPropertyValue('--accent-color').trim() || '#ff7b00';
+    // Autumn crimson, sunset orange, warm gold & jade accents matching hero painting
+    const colors = ['#dc2626', '#f97316', '#fec87c', '#34d399'];
 
-    const count = 42;
-    const particles: Particle[] = Array.from({ length: count }, () => ({
+    const count = 34;
+    const particles: LeafParticle[] = Array.from({ length: count }, () => ({
       x: Math.random() * width,
       y: Math.random() * height,
-      vx: (Math.random() - 0.5) * 0.45,
-      vy: -0.35 - Math.random() * 0.65,
-      size: 1.5 + Math.random() * 2.8,
-      alpha: 0.25 + Math.random() * 0.55,
+      vx: -0.25 - Math.random() * 0.45,
+      vy: 0.4 + Math.random() * 0.75,
+      size: 2.2 + Math.random() * 3.4,
+      alpha: 0.28 + Math.random() * 0.48,
       phase: Math.random() * Math.PI * 2,
-      isGold: Math.random() > 0.45,
+      rot: Math.random() * Math.PI * 2,
+      vRot: (Math.random() - 0.5) * 0.03,
+      paletteIndex: Math.floor(Math.random() * colors.length),
     }));
 
     let animId = 0;
@@ -66,35 +68,36 @@ export default function AnimeAtmosphere() {
 
     const draw = () => {
       animId = requestAnimationFrame(draw);
-      tick += 0.025;
+      tick += 0.022;
       ctx.clearRect(0, 0, width, height);
 
       for (const p of particles) {
-        p.x += p.vx + Math.sin(tick + p.phase) * 0.25;
+        p.x += p.vx + Math.sin(tick + p.phase) * 0.35;
         p.y += p.vy;
+        p.rot += p.vRot;
 
-        if (p.y < -12) {
-          p.y = height + 12;
+        if (p.y > height + 16) {
+          p.y = -16;
           p.x = Math.random() * width;
         }
-        if (p.x < -12) p.x = width + 12;
-        if (p.x > width + 12) p.x = -12;
+        if (p.x < -16) p.x = width + 16;
+        if (p.x > width + 16) p.x = -16;
 
-        const flicker = 0.6 + Math.sin(tick * 2 + p.phase) * 0.4;
+        const color = colors[p.paletteIndex];
         ctx.save();
-        ctx.globalAlpha = p.alpha * flicker;
-        ctx.fillStyle = p.isGold ? gold : primary;
-        ctx.shadowColor = p.isGold ? accent : primary;
-        ctx.shadowBlur = 10;
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = color;
+        ctx.shadowColor = color;
+        ctx.shadowBlur = 8;
 
-        // Diamond-shaped anime spirit ember
         ctx.translate(p.x, p.y);
-        ctx.rotate(tick * 0.6 + p.phase);
+        ctx.rotate(p.rot);
+
+        // Stylized drifting autumn leaf / spirit petal
         ctx.beginPath();
-        ctx.moveTo(0, -p.size * 1.4);
-        ctx.lineTo(p.size * 0.8, 0);
-        ctx.lineTo(0, p.size * 1.4);
-        ctx.lineTo(-p.size * 0.8, 0);
+        ctx.moveTo(0, -p.size * 1.45);
+        ctx.quadraticCurveTo(p.size * 1.1, -p.size * 0.3, 0, p.size * 1.45);
+        ctx.quadraticCurveTo(-p.size * 1.1, -p.size * 0.3, 0, -p.size * 1.45);
         ctx.closePath();
         ctx.fill();
         ctx.restore();
