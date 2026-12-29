@@ -4,11 +4,17 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, GraduationCap, Briefcase, Sparkles, SlidersHorizontal } from 'lucide-react';
+import { Menu, X, GraduationCap, Briefcase, Sparkles, SlidersHorizontal, Flame } from 'lucide-react';
 
 export default function Navbar({ brandName }: { brandName: string }) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [dragonOn, setDragonOn] = useState(true);
+
+  const toggleDragon = () => {
+    setDragonOn((prev) => !prev);
+    window.dispatchEvent(new CustomEvent('toggle-dragon-visual'));
+  };
 
   const navItems = [
     { href: '/', label: 'Showcase', icon: Briefcase },
@@ -18,25 +24,25 @@ export default function Navbar({ brandName }: { brandName: string }) {
   return (
     <header className="sticky top-4 z-40 mx-auto w-full max-w-6xl px-4 sm:px-6">
       <nav className="bento-card flex items-center justify-between rounded-2xl px-4 py-3 sm:px-6">
-        <Link href="/" className="group flex items-center gap-3">
+        <Link href="/" className="group flex shrink-0 items-center gap-3">
           <span
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-white/5 font-mono text-sm font-bold"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/5 font-mono text-sm font-bold"
             style={{ color: 'var(--primary-color)' }}
           >
             {brandName.slice(0, 2).toUpperCase()}
           </span>
           <div className="flex flex-col">
-            <span className="font-display text-sm font-bold tracking-tight text-white sm:text-base">
+            <span className="font-display whitespace-nowrap text-sm font-bold tracking-tight text-white sm:text-base">
               {brandName}
             </span>
-            <span className="hidden font-mono text-[10px] uppercase tracking-widest text-white/50 md:block">
+            <span className="hidden whitespace-nowrap font-mono text-[10px] uppercase tracking-widest text-white/50 lg:block">
               Portfolio &amp; Lab
             </span>
           </div>
         </Link>
 
         {/* Desktop nav */}
-        <div className="hidden items-center gap-2 sm:flex">
+        <div className="hidden items-center gap-2 md:flex">
           {navItems.map((item) => {
             const active = pathname === item.href;
             const Icon = item.icon;
@@ -69,6 +75,17 @@ export default function Navbar({ brandName }: { brandName: string }) {
             Work
           </Link>
 
+          <button
+            type="button"
+            onClick={toggleDragon}
+            title="Toggle Chinese Dragon visual"
+            className="flex cursor-pointer items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2 font-mono text-xs transition-all hover:border-white/25 hover:text-white"
+            style={{ color: dragonOn ? 'var(--secondary-color)' : 'var(--text-muted)' }}
+          >
+            <Flame size={13} />
+            Dragon
+          </button>
+
           <Link
             href="/admin"
             title="Admin Studio"
@@ -80,7 +97,17 @@ export default function Navbar({ brandName }: { brandName: string }) {
         </div>
 
         {/* Status + Mobile toggle */}
-        <div className="flex items-center gap-2 sm:hidden">
+        <div className="flex items-center gap-2 md:hidden">
+          <button
+            type="button"
+            onClick={toggleDragon}
+            title="Toggle Chinese Dragon visual"
+            className="flex h-9 cursor-pointer items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-2.5 font-mono text-xs"
+            style={{ color: dragonOn ? 'var(--secondary-color)' : 'var(--text-muted)' }}
+          >
+            <Flame size={14} />
+            Dragon
+          </button>
           <button
             type="button"
             aria-label="Toggle menu"
@@ -99,7 +126,7 @@ export default function Navbar({ brandName }: { brandName: string }) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.18 }}
-            className="bento-card mt-2 flex flex-col gap-1.5 rounded-2xl p-3 sm:hidden"
+            className="bento-card mt-2 flex flex-col gap-1.5 rounded-2xl p-3 md:hidden"
           >
             {navItems.map((item) => {
               const active = pathname === item.href;

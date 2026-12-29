@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, Outfit, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { prisma } from "@/lib/prisma";
+import ChineseDragonVisual from "@/components/ChineseDragonVisual";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -117,6 +118,7 @@ export default async function RootLayout({
           </div>
         )}
 
+        <ChineseDragonVisual />
         <div className="content-wrapper">{children}</div>
       </body>
     </html>
