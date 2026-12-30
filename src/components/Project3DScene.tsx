@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 type SceneKind =
   | 'birdpath'
@@ -25,8 +26,8 @@ function detectSceneKind(title: string, category: string): SceneKind {
   return 'core';
 }
 
-function addWireEdge(mesh: THREE.Mesh, color: number, opacity = 0.65) {
-  const edges = new THREE.EdgesGeometry(mesh.geometry);
+function addWireEdge(mesh: THREE.Mesh, color: number, opacity = 0.55) {
+  const edges = new THREE.EdgesGeometry(mesh.geometry, 28);
   const line = new THREE.LineSegments(
     edges,
     new THREE.LineBasicMaterial({ color, transparent: true, opacity })
@@ -45,29 +46,35 @@ function populateSceneGroup(
   const c2 = new THREE.Color(secondaryHex);
   const c3 = new THREE.Color(accentHex);
 
-  const metalDark = new THREE.MeshStandardMaterial({
-    color: 0x111726,
-    metalness: 0.78,
-    roughness: 0.28,
+  const anodizedMetal = new THREE.MeshStandardMaterial({
+    color: 0x131926,
+    metalness: 0.85,
+    roughness: 0.32,
+  });
+
+  const brushedSteel = new THREE.MeshStandardMaterial({
+    color: 0x64748b,
+    metalness: 0.9,
+    roughness: 0.25,
   });
 
   const glassPrimary = new THREE.MeshPhysicalMaterial({
     color: c1,
     emissive: c1,
-    emissiveIntensity: 0.28,
-    metalness: 0.2,
-    roughness: 0.15,
+    emissiveIntensity: 0.26,
+    metalness: 0.15,
+    roughness: 0.12,
     clearcoat: 1.0,
-    clearcoatRoughness: 0.1,
+    clearcoatRoughness: 0.08,
     transparent: true,
-    opacity: 0.85,
+    opacity: 0.84,
   });
 
   const glowSecondary = new THREE.MeshStandardMaterial({
     color: c2,
     emissive: c2,
     emissiveIntensity: 0.55,
-    metalness: 0.35,
+    metalness: 0.4,
     roughness: 0.22,
   });
 
@@ -80,234 +87,356 @@ function populateSceneGroup(
   });
 
   if (kind === 'birdpath') {
-    // Sleek 3D drone chassis + spinning rotors + glowing flight trajectory TubeGeometry
-    const hull = new THREE.Mesh(new THREE.OctahedronGeometry(0.42, 0), metalDark);
-    hull.scale.set(1.4, 0.35, 0.95);
-    addWireEdge(hull, c1.getHex(), 0.9);
-    group.add(hull);
+    // 1. Machined RoundedBox fuselage + swept Extrude wings + Lathe optical gimbal lens
+    const drone = new THREE.Group();
+    const body = new THREE.Mesh(new RoundedBoxGeometry(0.66, 0.18, 0.92, 3, 0.04), anodizedMetal);
+    addWireEdge(body, c1.getHex(), 0.75);
+    drone.add(body);
 
-    const rotors: THREE.Mesh[] = [];
-    const offsets: [number, number][] = [
-      [-0.72, -0.58],
-      [0.72, -0.58],
-      [-0.72, 0.58],
-      [0.72, 0.58],
+    const canopy = new THREE.Mesh(new RoundedBoxGeometry(0.46, 0.12, 0.52, 3, 0.04), glassPrimary);
+    canopy.position.set(0, 0.1, -0.05);
+    drone.add(canopy);
+
+    // Lathe optical camera barrel under nose
+    const lensPts = [
+      new THREE.Vector2(0.01, -0.1),
+      new THREE.Vector2(0.11, -0.1),
+      new THREE.Vector2(0.13, 0.0),
+      new THREE.Vector2(0.1, 0.08),
+      new THREE.Vector2(0.01, 0.08),
     ];
-    for (const [ox, oz] of offsets) {
-      const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.92, 8), metalDark);
-      arm.position.set(ox * 0.5, 0, oz * 0.5);
-      arm.rotation.z = Math.PI / 2;
-      arm.rotation.y = Math.atan2(oz, ox);
-      group.add(arm);
+    const lensBarrel = new THREE.Mesh(new THREE.LatheGeometry(lensPts, 20), brushedSteel);
+    lensBarrel.rotation.x = Math.PI / 2;
+    lensBarrel.position.set(0, -0.12, 0.34);
+    drone.add(lensBarrel);
 
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.025, 10, 24), glowSecondary);
-      ring.rotation.x = Math.PI / 2;
-      ring.position.set(ox, 0.06, oz);
-      group.add(ring);
-      rotors.push(ring);
+    const lensGlass = new THREE.Mesh(new THREE.SphereGeometry(0.075, 16, 12), glowSecondary);
+    lensGlass.position.set(0, -0.12, 0.42);
+    drone.add(lensGlass);
+
+    const blades: THREE.Group[] = [];
+    const mounts: [number, number][] = [
+      [-0.78, -0.62],
+      [0.78, -0.62],
+      [-0.78, 0.62],
+      [0.78, 0.62],
+    ];
+    for (const [mx, mz] of mounts) {
+      const armCurve = new THREE.LineCurve3(
+        new THREE.Vector3(mx * 0.3, 0, mz * 0.3),
+        new THREE.Vector3(mx, 0.04, mz)
+      );
+      const arm = new THREE.Mesh(new THREE.TubeGeometry(armCurve, 8, 0.032, 8, false), brushedSteel);
+      drone.add(arm);
+
+      const duct = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.025, 10, 28), glassPrimary);
+      duct.rotation.x = Math.PI / 2;
+      duct.position.set(mx, 0.05, mz);
+      drone.add(duct);
+
+      const bladeGroup = new THREE.Group();
+      bladeGroup.position.set(mx, 0.05, mz);
+      const b1 = new THREE.Mesh(new RoundedBoxGeometry(0.46, 0.015, 0.06, 2, 0.005), glowSecondary);
+      const b2 = new THREE.Mesh(new RoundedBoxGeometry(0.06, 0.015, 0.46, 2, 0.005), glowSecondary);
+      bladeGroup.add(b1, b2);
+      drone.add(bladeGroup);
+      blades.push(bladeGroup);
     }
+    group.add(drone);
 
+    // Helical flight trajectory Tube + target beacon
     const curvePts: THREE.Vector3[] = [];
-    for (let i = 0; i <= 24; i++) {
-      const p = i / 24;
+    for (let i = 0; i <= 28; i++) {
+      const p = i / 28;
       const a = p * Math.PI * 2.5 - Math.PI;
-      curvePts.push(new THREE.Vector3(Math.cos(a) * 1.15, (p - 0.5) * 1.2, Math.sin(a) * 1.15));
+      curvePts.push(new THREE.Vector3(Math.cos(a) * 1.25, (p - 0.5) * 1.1, Math.sin(a) * 1.25));
     }
-    const curve = new THREE.CatmullRomCurve3(curvePts);
-    const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 48, 0.03, 8, false), glassPrimary);
-    group.add(tube);
+    const flightCurve = new THREE.CatmullRomCurve3(curvePts);
+    const trail = new THREE.Mesh(new THREE.TubeGeometry(flightCurve, 56, 0.024, 8, false), glassPrimary);
+    group.add(trail);
 
-    const target = new THREE.Mesh(new THREE.SphereGeometry(0.14, 16, 16), glowAccent);
-    target.position.copy(curvePts[20]);
+    const target = new THREE.Mesh(new THREE.IcosahedronGeometry(0.14, 0), glowAccent);
+    target.position.copy(curvePts[23]);
     group.add(target);
 
     return (t: number) => {
-      rotors.forEach((r, idx) => {
-        r.rotation.z = t * (idx % 2 === 0 ? 6 : -6);
+      blades.forEach((b, i) => {
+        b.rotation.y = t * (i % 2 === 0 ? 11 : -11);
       });
-      hull.position.y = Math.sin(t * 2.2) * 0.08;
+      drone.position.y = Math.sin(t * 2.1) * 0.08;
+      drone.rotation.z = Math.sin(t * 1.3) * 0.06;
     };
   }
 
   if (kind === 'angel') {
-    // 3D WinDivert packet desync rings + Wintun glass tunnel + animated packets
-    const tunnel = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.55, 0.55, 2.0, 24, 1, true),
+    // Lathe stepped cyber-tunnel nozzle + hexagonal firewall rings + animated packet stream
+    const lathePts = [
+      new THREE.Vector2(0.45, -1.05),
+      new THREE.Vector2(0.62, -1.05),
+      new THREE.Vector2(0.54, -0.45),
+      new THREE.Vector2(0.5, 0.45),
+      new THREE.Vector2(0.62, 1.05),
+      new THREE.Vector2(0.45, 1.05),
+      new THREE.Vector2(0.42, 0.45),
+      new THREE.Vector2(0.42, -0.45),
+    ];
+    const tunnelMesh = new THREE.Mesh(
+      new THREE.LatheGeometry(lathePts, 28),
       new THREE.MeshPhysicalMaterial({
         color: c1,
         emissive: c1,
-        emissiveIntensity: 0.12,
+        emissiveIntensity: 0.14,
         transparent: true,
-        opacity: 0.22,
-        side: THREE.DoubleSide,
+        opacity: 0.25,
         roughness: 0.1,
+        clearcoat: 1,
+        side: THREE.DoubleSide,
       })
     );
-    tunnel.rotation.z = Math.PI / 2;
-    group.add(tunnel);
+    tunnelMesh.rotation.z = Math.PI / 2;
+    group.add(tunnelMesh);
 
     const shields: THREE.Mesh[] = [];
     for (let i = -2; i <= 2; i++) {
-      const torus = new THREE.Mesh(
-        new THREE.TorusGeometry(0.68 + Math.abs(i) * 0.08, 0.035, 12, 32),
+      const hexRing = new THREE.Mesh(
+        new THREE.TorusGeometry(0.72 + Math.abs(i) * 0.07, 0.038, 8, 6),
         i === 0 ? glowAccent : i % 2 === 0 ? glassPrimary : glowSecondary
       );
-      torus.rotation.y = Math.PI / 2;
-      torus.position.x = i * 0.42;
-      group.add(torus);
-      shields.push(torus);
+      hexRing.rotation.y = Math.PI / 2;
+      hexRing.position.x = i * 0.42;
+      group.add(hexRing);
+      shields.push(hexRing);
     }
 
-    const packet = new THREE.Mesh(new THREE.OctahedronGeometry(0.16, 0), glowSecondary);
-    group.add(packet);
+    const packets = [-0.6, 0, 0.6].map((_, idx) => {
+      const p = new THREE.Mesh(
+        new RoundedBoxGeometry(0.24, 0.12, 0.12, 2, 0.03),
+        idx === 1 ? glowAccent : glowSecondary
+      );
+      group.add(p);
+      return p;
+    });
 
     return (t: number) => {
-      packet.position.x = Math.sin(t * 2.4) * 1.05;
-      packet.rotation.x = t * 2.5;
-      packet.rotation.y = t * 3;
+      packets.forEach((p, idx) => {
+        const phase = ((t * 0.75 + idx * 0.33) % 1) * 2.2 - 1.1;
+        p.position.x = phase;
+        p.rotation.x = t * 2 + idx;
+      });
       shields.forEach((s, i) => {
-        s.rotation.x = t * (0.6 + i * 0.15);
+        s.rotation.x = t * (0.45 + i * 0.12);
       });
     };
   }
 
   if (kind === 'backdoor') {
-    // Desktop display mesh + Android phone mesh + glowing encrypted relay arc
-    const monitor = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.72, 0.08), metalDark);
-    monitor.position.set(-0.62, 0.12, -0.15);
-    addWireEdge(monitor, c1.getHex(), 0.9);
-    const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.92, 0.58), glassPrimary);
-    screen.position.z = 0.045;
-    monitor.add(screen);
-    group.add(monitor);
+    // Machined beveled workstation display + stand + beveled Android phone + relay beam
+    const monitorGroup = new THREE.Group();
+    monitorGroup.position.set(-0.62, 0.16, -0.15);
+    const frame = new THREE.Mesh(new RoundedBoxGeometry(1.12, 0.74, 0.08, 3, 0.025), anodizedMetal);
+    addWireEdge(frame, c1.getHex(), 0.8);
+    const display = new THREE.Mesh(new RoundedBoxGeometry(0.98, 0.6, 0.02, 2, 0.01), glassPrimary);
+    display.position.z = 0.04;
+    const neck = new THREE.Mesh(new RoundedBoxGeometry(0.12, 0.34, 0.08, 2, 0.02), brushedSteel);
+    neck.position.set(0, -0.48, -0.02);
+    const base = new THREE.Mesh(new RoundedBoxGeometry(0.56, 0.04, 0.32, 2, 0.015), anodizedMetal);
+    base.position.set(0, -0.65, 0.04);
+    monitorGroup.add(frame, display, neck, base);
+    group.add(monitorGroup);
 
-    const phone = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.82, 0.07), metalDark);
-    phone.position.set(0.76, -0.12, 0.25);
-    phone.rotation.y = -0.35;
-    addWireEdge(phone, c2.getHex(), 0.95);
-    const pScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.7), glowSecondary);
-    pScreen.position.z = 0.04;
-    phone.add(pScreen);
-    group.add(phone);
+    const phoneGroup = new THREE.Group();
+    phoneGroup.position.set(0.76, -0.1, 0.25);
+    phoneGroup.rotation.y = -0.38;
+    const phoneBody = new THREE.Mesh(new RoundedBoxGeometry(0.44, 0.86, 0.06, 3, 0.03), anodizedMetal);
+    addWireEdge(phoneBody, c2.getHex(), 0.85);
+    const phoneScreen = new THREE.Mesh(new RoundedBoxGeometry(0.37, 0.76, 0.015, 2, 0.02), glowSecondary);
+    phoneScreen.position.z = 0.03;
+    phoneGroup.add(phoneBody, phoneScreen);
+    group.add(phoneGroup);
 
     const relayCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-0.45, 0.15, -0.05),
-      new THREE.Vector3(0.1, 0.65, 0.35),
-      new THREE.Vector3(0.68, -0.05, 0.28),
+      new THREE.Vector3(-0.35, 0.18, -0.05),
+      new THREE.Vector3(0.12, 0.72, 0.35),
+      new THREE.Vector3(0.68, -0.02, 0.28),
     ]);
-    const relayTube = new THREE.Mesh(new THREE.TubeGeometry(relayCurve, 32, 0.028, 8, false), glowAccent);
+    const relayTube = new THREE.Mesh(new THREE.TubeGeometry(relayCurve, 36, 0.026, 8, false), glowAccent);
     group.add(relayTube);
 
-    const pulse = new THREE.Mesh(new THREE.SphereGeometry(0.09, 14, 14), glowSecondary);
-    group.add(pulse);
+    const orb = new THREE.Mesh(new THREE.SphereGeometry(0.085, 16, 16), glowSecondary);
+    group.add(orb);
 
     return (t: number) => {
-      const pt = relayCurve.getPoint((t * 0.55) % 1);
-      pulse.position.copy(pt);
+      orb.position.copy(relayCurve.getPoint((t * 0.55) % 1));
     };
   }
 
   if (kind === 'streamfetch') {
-    // 3D DirectX 11 shaded core cube + dual glass slice planes + 4K orbit ring
-    const core = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.74, 0.74), metalDark);
-    addWireEdge(core, c1.getHex(), 0.95);
-    group.add(core);
+    // Beveled media block + dual Extrude wedge slicer blades + glowing waveform ribbon
+    const mediaCore = new THREE.Mesh(new RoundedBoxGeometry(1.18, 0.68, 0.68, 4, 0.06), anodizedMetal);
+    addWireEdge(mediaCore, c1.getHex(), 0.85);
+    group.add(mediaCore);
 
-    const sliceGeo = new THREE.BoxGeometry(0.04, 1.18, 1.18);
+    const wedgeShape = new THREE.Shape();
+    wedgeShape.moveTo(-0.55, -0.58);
+    wedgeShape.lineTo(0.55, -0.58);
+    wedgeShape.lineTo(0.55, 0.58);
+    wedgeShape.lineTo(-0.55, 0.58);
+    wedgeShape.closePath();
+
+    const sliceGeo = new THREE.ExtrudeGeometry(wedgeShape, {
+      depth: 0.035,
+      bevelEnabled: true,
+      bevelThickness: 0.015,
+      bevelSize: 0.015,
+      bevelSegments: 2,
+    });
+    sliceGeo.center();
+
     const sliceL = new THREE.Mesh(sliceGeo, glassPrimary);
-    sliceL.position.x = -0.32;
+    sliceL.rotation.y = Math.PI / 2;
+    sliceL.position.x = -0.34;
     const sliceR = new THREE.Mesh(sliceGeo, glowAccent);
-    sliceR.position.x = 0.32;
+    sliceR.rotation.y = Math.PI / 2;
+    sliceR.position.x = 0.34;
     group.add(sliceL, sliceR);
 
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(1.12, 0.03, 12, 40), glowSecondary);
-    ring.rotation.x = Math.PI / 2.4;
-    group.add(ring);
+    const wavePts: THREE.Vector3[] = [];
+    for (let i = 0; i <= 24; i++) {
+      const p = i / 24;
+      const a = p * Math.PI * 2;
+      wavePts.push(new THREE.Vector3(Math.cos(a) * 1.15, Math.sin(a * 3) * 0.16, Math.sin(a) * 1.15));
+    }
+    const waveTube = new THREE.Mesh(
+      new THREE.TubeGeometry(new THREE.CatmullRomCurve3(wavePts, true), 64, 0.025, 8, true),
+      glowSecondary
+    );
+    group.add(waveTube);
 
     return (t: number) => {
-      sliceL.position.x = -0.28 - Math.sin(t * 2) * 0.12;
-      sliceR.position.x = 0.28 + Math.sin(t * 2) * 0.12;
-      ring.rotation.z = t * 0.8;
+      sliceL.position.x = -0.3 - Math.sin(t * 2.1) * 0.14;
+      sliceR.position.x = 0.3 + Math.sin(t * 2.1) * 0.14;
+      waveTube.rotation.y = t * 0.6;
     };
   }
 
   if (kind === 'ztockza') {
-    // 3D volumetric quant candlestick bars + base grid + MCP ring
-    const heights = [0.65, 1.05, 0.82, 1.38, 1.62];
+    // Machined terminal plinth + 5 beveled RoundedBox candlesticks + smooth trend spline
+    const plinth = new THREE.Mesh(new RoundedBoxGeometry(2.35, 0.09, 1.05, 3, 0.03), anodizedMetal);
+    plinth.position.y = -0.72;
+    addWireEdge(plinth, c1.getHex(), 0.65);
+    group.add(plinth);
+
+    const heights = [0.58, 0.92, 0.72, 1.24, 1.48];
     const bars: THREE.Mesh[] = [];
+    const trendPts: THREE.Vector3[] = [];
     heights.forEach((h, i) => {
-      const mat = i % 2 === 0 ? glassPrimary : i === 4 ? glowAccent : glowSecondary;
-      const bar = new THREE.Mesh(new THREE.BoxGeometry(0.24, h, 0.24), mat);
-      bar.position.set((i - 2) * 0.42, h / 2 - 0.65, Math.sin(i) * 0.15);
-      addWireEdge(bar, 0xffffff, 0.35);
+      const x = (i - 2) * 0.44;
+      const z = Math.sin(i * 0.9) * 0.12;
+      const mat = i === 4 ? glowAccent : i % 2 === 0 ? glassPrimary : glowSecondary;
+      const bar = new THREE.Mesh(new RoundedBoxGeometry(0.24, h, 0.24, 3, 0.03), mat);
+      bar.position.set(x, h / 2 - 0.68, z);
       group.add(bar);
       bars.push(bar);
+
+      const wick = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, h + 0.32, 8), brushedSteel);
+      wick.position.set(x, h / 2 - 0.64, z);
+      group.add(wick);
+
+      trendPts.push(new THREE.Vector3(x, h - 0.56, z + 0.24));
     });
 
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(1.22, 0.028, 12, 42), glowSecondary);
-    ring.rotation.x = Math.PI / 2;
-    ring.position.y = -0.68;
-    group.add(ring);
+    const trendTube = new THREE.Mesh(
+      new THREE.TubeGeometry(new THREE.CatmullRomCurve3(trendPts), 32, 0.025, 8, false),
+      glowSecondary
+    );
+    group.add(trendTube);
 
     return (t: number) => {
       bars.forEach((b, i) => {
-        b.scale.y = 1 + Math.sin(t * 2.5 + i * 0.9) * 0.12;
+        b.scale.y = 1 + Math.sin(t * 2.4 + i * 0.8) * 0.1;
       });
     };
   }
 
   if (kind === 'minecraft') {
-    // Isometric shaded voxel shell + glowing inner neural core + synapse nodes
+    // Beveled glass voxel shell + inner rotating icosahedron brain + orbiting neuron spheres
     const outer = new THREE.Mesh(
-      new THREE.BoxGeometry(1.22, 1.22, 1.22),
+      new RoundedBoxGeometry(1.24, 1.24, 1.24, 4, 0.08),
       new THREE.MeshPhysicalMaterial({
         color: c1,
         transparent: true,
-        opacity: 0.18,
-        roughness: 0.1,
-        clearcoat: 1.0,
+        opacity: 0.2,
+        roughness: 0.08,
+        clearcoat: 1,
       })
     );
-    addWireEdge(outer, c1.getHex(), 0.95);
+    addWireEdge(outer, c1.getHex(), 0.9);
     group.add(outer);
 
-    const core = new THREE.Mesh(new THREE.IcosahedronGeometry(0.45, 1), glowAccent);
-    addWireEdge(core, c2.getHex(), 0.7);
+    const core = new THREE.Mesh(new THREE.IcosahedronGeometry(0.42, 1), glowAccent);
+    addWireEdge(core, c2.getHex(), 0.65);
     group.add(core);
+
+    const neurons: THREE.Mesh[] = [];
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      const n = new THREE.Mesh(new THREE.SphereGeometry(0.075, 14, 14), glowSecondary);
+      n.position.set(Math.cos(a) * 0.95, Math.sin(a * 2) * 0.35, Math.sin(a) * 0.95);
+      group.add(n);
+      neurons.push(n);
+    }
 
     return (t: number) => {
       core.rotation.y = -t * 1.4;
       core.rotation.x = t * 0.9;
-      const s = 1 + Math.sin(t * 3) * 0.07;
-      core.scale.set(s, s, s);
+      neurons.forEach((n, i) => {
+        const a = t * 0.9 + (i / 6) * Math.PI * 2;
+        n.position.set(Math.cos(a) * 0.95, Math.sin(a * 2 + t) * 0.35, Math.sin(a) * 0.95);
+      });
     };
   }
 
   if (kind === 'skullbeat') {
-    // Pulsing 3D bass octahedron + 3 tilted frequency torus rings
-    const bass = new THREE.Mesh(new THREE.OctahedronGeometry(0.55, 1), glowAccent);
-    addWireEdge(bass, 0xffffff, 0.5);
-    group.add(bass);
+    // Turned Lathe speaker cone + machined bezel + pulsing bass dome + 12 radial equalizer bars
+    const conePts = [
+      new THREE.Vector2(0.01, -0.18),
+      new THREE.Vector2(0.24, -0.18),
+      new THREE.Vector2(0.68, 0.22),
+      new THREE.Vector2(0.76, 0.22),
+      new THREE.Vector2(0.76, 0.14),
+      new THREE.Vector2(0.28, -0.24),
+    ];
+    const speakerCone = new THREE.Mesh(new THREE.LatheGeometry(conePts, 32), anodizedMetal);
+    addWireEdge(speakerCone, c1.getHex(), 0.45);
+    group.add(speakerCone);
 
-    const r1 = new THREE.Mesh(new THREE.TorusGeometry(0.92, 0.032, 14, 48), glassPrimary);
-    const r2 = new THREE.Mesh(new THREE.TorusGeometry(1.12, 0.028, 14, 48), glowSecondary);
-    const r3 = new THREE.Mesh(new THREE.TorusGeometry(1.3, 0.022, 14, 48), glassPrimary);
-    r1.rotation.x = 0.8;
-    r2.rotation.y = 0.9;
-    r3.rotation.x = -0.7;
-    group.add(r1, r2, r3);
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(0.28, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2), glowAccent);
+    dome.position.y = -0.12;
+    group.add(dome);
+
+    const eqBars: THREE.Mesh[] = [];
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      const bar = new THREE.Mesh(
+        new RoundedBoxGeometry(0.11, 0.45, 0.11, 2, 0.02),
+        i % 2 === 0 ? glassPrimary : glowSecondary
+      );
+      bar.position.set(Math.cos(a) * 1.08, 0, Math.sin(a) * 1.08);
+      bar.lookAt(0, 0, 0);
+      group.add(bar);
+      eqBars.push(bar);
+    }
 
     return (t: number) => {
-      const beat = 1 + Math.abs(Math.sin(t * 3.8)) * 0.14;
-      bass.scale.set(beat, beat, beat);
-      r1.rotation.y = t * 1.1;
-      r2.rotation.x = t * 0.85;
-      r3.rotation.z = -t * 0.7;
+      const beat = 1 + Math.abs(Math.sin(t * 3.8)) * 0.22;
+      dome.scale.set(beat, beat, beat);
+      eqBars.forEach((b, i) => {
+        b.scale.y = 0.45 + Math.abs(Math.sin(t * 4.2 + i * 0.55)) * 1.25;
+      });
     };
   }
 
-  // Default: Faceted TorusKnot PBR sculpture
-  const knot = new THREE.Mesh(new THREE.TorusKnotGeometry(0.65, 0.2, 80, 14), glassPrimary);
+  const knot = new THREE.Mesh(new THREE.TorusKnotGeometry(0.65, 0.2, 84, 16), glassPrimary);
   addWireEdge(knot, c2.getHex(), 0.45);
   group.add(knot);
   return null;
@@ -336,7 +465,7 @@ export default function Project3DScene({
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
+    renderer.toneMappingExposure = 1.18;
 
     const dom = renderer.domElement;
     dom.style.position = 'absolute';
@@ -352,25 +481,23 @@ export default function Project3DScene({
     const width = Math.max(1, container.clientWidth);
     const height = Math.max(1, container.clientHeight);
     const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
-    camera.position.set(0, 0.45, 3.85);
+    camera.position.set(0, 0.55, 3.9);
     camera.lookAt(0, 0, 0);
     renderer.setSize(width, height, false);
 
-    // Three-point + hemisphere PBR lighting per threejs-lighting skill
-    scene.add(new THREE.HemisphereLight(0xdbeafe, 0x090b12, 1.1));
-    const keyLight = new THREE.DirectionalLight(0xffffff, 2.4);
+    scene.add(new THREE.HemisphereLight(0xdbeafe, 0x090b12, 1.2));
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.5);
     keyLight.position.set(3, 4, 5);
     scene.add(keyLight);
 
-    const rimLight = new THREE.PointLight(new THREE.Color(primaryHex), 35, 12);
+    const rimLight = new THREE.PointLight(new THREE.Color(primaryHex), 38, 14);
     rimLight.position.set(-2.5, 1.8, -2);
     scene.add(rimLight);
 
-    const warmFill = new THREE.PointLight(new THREE.Color(accentHex), 28, 12);
+    const warmFill = new THREE.PointLight(new THREE.Color(accentHex), 30, 14);
     warmFill.position.set(2.4, -1.5, 2.2);
     scene.add(warmFill);
 
-    // Ambient floating starfield
     const starCount = 48;
     const starPos = new Float32Array(starCount * 3);
     for (let i = 0; i < starCount; i++) {
