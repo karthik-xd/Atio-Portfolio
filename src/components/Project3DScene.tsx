@@ -87,84 +87,190 @@ function populateSceneGroup(
   });
 
   if (kind === 'birdpath') {
-    // 1. Machined RoundedBox fuselage + swept Extrude wings + Lathe optical gimbal lens
-    const drone = new THREE.Group();
-    const body = new THREE.Mesh(new RoundedBoxGeometry(0.66, 0.18, 0.92, 3, 0.04), anodizedMetal);
-    addWireEdge(body, c1.getHex(), 0.75);
-    drone.add(body);
-
-    const canopy = new THREE.Mesh(new RoundedBoxGeometry(0.46, 0.12, 0.52, 3, 0.04), glassPrimary);
-    canopy.position.set(0, 0.1, -0.05);
-    drone.add(canopy);
-
-    // Lathe optical camera barrel under nose
-    const lensPts = [
-      new THREE.Vector2(0.01, -0.1),
-      new THREE.Vector2(0.11, -0.1),
-      new THREE.Vector2(0.13, 0.0),
-      new THREE.Vector2(0.1, 0.08),
-      new THREE.Vector2(0.01, 0.08),
+    // 1. Aerodynamic Wind Tunnel Chamber (flared intake -> test section -> flared exhaust along X)
+    const tunnelProfile = [
+      new THREE.Vector2(0.86, -1.35),
+      new THREE.Vector2(0.68, -0.75),
+      new THREE.Vector2(0.66, 0.75),
+      new THREE.Vector2(0.86, 1.35),
     ];
-    const lensBarrel = new THREE.Mesh(new THREE.LatheGeometry(lensPts, 20), brushedSteel);
-    lensBarrel.rotation.x = Math.PI / 2;
-    lensBarrel.position.set(0, -0.12, 0.34);
-    drone.add(lensBarrel);
+    const tunnelGeo = new THREE.LatheGeometry(tunnelProfile, 32);
+    const tunnelMat = new THREE.MeshPhysicalMaterial({
+      color: c1,
+      emissive: c1,
+      emissiveIntensity: 0.08,
+      transparent: true,
+      opacity: 0.14,
+      roughness: 0.08,
+      clearcoat: 1,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    });
+    const tunnelShell = new THREE.Mesh(tunnelGeo, tunnelMat);
+    tunnelShell.rotation.z = Math.PI / 2;
+    group.add(tunnelShell);
 
-    const lensGlass = new THREE.Mesh(new THREE.SphereGeometry(0.075, 16, 12), glowSecondary);
-    lensGlass.position.set(0, -0.12, 0.42);
-    drone.add(lensGlass);
-
-    const blades: THREE.Group[] = [];
-    const mounts: [number, number][] = [
-      [-0.78, -0.62],
-      [0.78, -0.62],
-      [-0.78, 0.62],
-      [0.78, 0.62],
+    // Intake & exhaust structural tunnel rings
+    const ringOffsets: [number, number][] = [
+      [-1.32, 0.86],
+      [-0.74, 0.68],
+      [0.74, 0.68],
+      [1.32, 0.86],
     ];
-    for (const [mx, mz] of mounts) {
-      const armCurve = new THREE.LineCurve3(
-        new THREE.Vector3(mx * 0.3, 0, mz * 0.3),
-        new THREE.Vector3(mx, 0.04, mz)
+    for (const [rx, rad] of ringOffsets) {
+      const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(rad, 0.022, 10, 36),
+        Math.abs(rx) > 1 ? glassPrimary : brushedSteel
       );
-      const arm = new THREE.Mesh(new THREE.TubeGeometry(armCurve, 8, 0.032, 8, false), brushedSteel);
-      drone.add(arm);
-
-      const duct = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.025, 10, 28), glassPrimary);
-      duct.rotation.x = Math.PI / 2;
-      duct.position.set(mx, 0.05, mz);
-      drone.add(duct);
-
-      const bladeGroup = new THREE.Group();
-      bladeGroup.position.set(mx, 0.05, mz);
-      const b1 = new THREE.Mesh(new RoundedBoxGeometry(0.46, 0.015, 0.06, 2, 0.005), glowSecondary);
-      const b2 = new THREE.Mesh(new RoundedBoxGeometry(0.06, 0.015, 0.46, 2, 0.005), glowSecondary);
-      bladeGroup.add(b1, b2);
-      drone.add(bladeGroup);
-      blades.push(bladeGroup);
+      ring.rotation.y = Math.PI / 2;
+      ring.position.x = rx;
+      group.add(ring);
     }
-    group.add(drone);
 
-    // Helical flight trajectory Tube + target beacon
-    const curvePts: THREE.Vector3[] = [];
-    for (let i = 0; i <= 28; i++) {
-      const p = i / 28;
-      const a = p * Math.PI * 2.5 - Math.PI;
-      curvePts.push(new THREE.Vector3(Math.cos(a) * 1.25, (p - 0.5) * 1.1, Math.sin(a) * 1.25));
+    // Animated wind-tunnel airflow streaks passing around the bird
+    const windStreaks: { mesh: THREE.Mesh; baseX: number; speed: number; y: number; z: number }[] = [];
+    for (let i = 0; i < 10; i++) {
+      const angle = (i / 10) * Math.PI * 2;
+      const rad = 0.42 + (i % 3) * 0.11;
+      const y = Math.sin(angle) * rad;
+      const z = Math.cos(angle) * rad;
+      const streak = new THREE.Mesh(
+        new RoundedBoxGeometry(0.36, 0.014, 0.014, 1, 0.005),
+        i % 2 === 0 ? glassPrimary : glowSecondary
+      );
+      streak.position.set(-1.1 + (i * 0.25), y, z);
+      group.add(streak);
+      windStreaks.push({ mesh: streak, baseX: -1.2 + i * 0.24, speed: 1.6 + (i % 3) * 0.45, y, z });
     }
-    const flightCurve = new THREE.CatmullRomCurve3(curvePts);
-    const trail = new THREE.Mesh(new THREE.TubeGeometry(flightCurve, 56, 0.024, 8, false), glassPrimary);
-    group.add(trail);
 
-    const target = new THREE.Mesh(new THREE.IcosahedronGeometry(0.14, 0), glowAccent);
-    target.position.copy(curvePts[23]);
-    group.add(target);
+    // 2. Sculpted 3D Bird inside the Wind Tunnel facing +X
+    const bird = new THREE.Group();
+    bird.position.set(-0.22, 0.02, 0);
+
+    // Streamlined Lathe bird torso along X
+    const torsoPts = [
+      new THREE.Vector2(0.01, -0.34),
+      new THREE.Vector2(0.07, -0.22),
+      new THREE.Vector2(0.145, -0.04),
+      new THREE.Vector2(0.155, 0.14),
+      new THREE.Vector2(0.11, 0.28),
+      new THREE.Vector2(0.02, 0.34),
+    ];
+    const torso = new THREE.Mesh(new THREE.LatheGeometry(torsoPts, 20), anodizedMetal);
+    torso.rotation.z = -Math.PI / 2;
+    addWireEdge(torso, c1.getHex(), 0.75);
+    bird.add(torso);
+
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.1, 16, 14), anodizedMetal);
+    head.position.set(0.33, 0.08, 0);
+    addWireEdge(head, c1.getHex(), 0.6);
+    bird.add(head);
+
+    const beak = new THREE.Mesh(new THREE.ConeGeometry(0.042, 0.16, 12), glowSecondary);
+    beak.rotation.z = -Math.PI / 2;
+    beak.position.set(0.47, 0.075, 0);
+    bird.add(beak);
+
+    // Fanned tail feathers (ExtrudeGeometry)
+    const tailShape = new THREE.Shape();
+    tailShape.moveTo(0, -0.04);
+    tailShape.lineTo(-0.28, -0.15);
+    tailShape.lineTo(-0.32, 0);
+    tailShape.lineTo(-0.28, 0.15);
+    tailShape.lineTo(0, 0.04);
+    tailShape.closePath();
+    const tailGeo = new THREE.ExtrudeGeometry(tailShape, {
+      depth: 0.018,
+      bevelEnabled: true,
+      bevelThickness: 0.006,
+      bevelSize: 0.006,
+      bevelSegments: 1,
+    });
+    tailGeo.center();
+    const tail = new THREE.Mesh(tailGeo, glassPrimary);
+    tail.rotation.x = Math.PI / 2;
+    tail.rotation.y = 0.16;
+    tail.position.set(-0.42, 0.03, 0);
+    bird.add(tail);
+
+    // Articulated swept airfoil wings (ExtrudeGeometry)
+    const wingShape = new THREE.Shape();
+    wingShape.moveTo(-0.12, 0);
+    wingShape.lineTo(0.14, 0.02);
+    wingShape.quadraticCurveTo(0.08, 0.42, -0.16, 0.64);
+    wingShape.quadraticCurveTo(-0.26, 0.36, -0.12, 0);
+    const wingGeo = new THREE.ExtrudeGeometry(wingShape, {
+      depth: 0.022,
+      bevelEnabled: true,
+      bevelThickness: 0.007,
+      bevelSize: 0.007,
+      bevelSegments: 2,
+    });
+
+    const leftWingPivot = new THREE.Group();
+    leftWingPivot.position.set(0.04, 0.06, -0.12);
+    const leftWing = new THREE.Mesh(wingGeo, glassPrimary);
+    leftWing.rotation.x = -Math.PI / 2;
+    addWireEdge(leftWing, 0xffffff, 0.4);
+    leftWingPivot.add(leftWing);
+    bird.add(leftWingPivot);
+
+    const rightWingPivot = new THREE.Group();
+    rightWingPivot.position.set(0.04, 0.06, 0.12);
+    const rightWing = new THREE.Mesh(wingGeo, glassPrimary);
+    rightWing.rotation.x = Math.PI / 2;
+    addWireEdge(rightWing, 0xffffff, 0.4);
+    rightWingPivot.add(rightWing);
+    bird.add(rightWingPivot);
+
+    // Detection bounding box reticle around the bird
+    const detectBox = new THREE.LineSegments(
+      new THREE.EdgesGeometry(new THREE.BoxGeometry(0.95, 0.56, 0.95)),
+      new THREE.LineBasicMaterial({ color: c2.getHex(), transparent: true, opacity: 0.55 })
+    );
+    bird.add(detectBox);
+    group.add(bird);
+
+    // 3. Real-Time Predicted Trajectory Line extending forward out of the wind tunnel
+    const predCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0.28, 0.08, 0),
+      new THREE.Vector3(0.68, 0.2, 0.12),
+      new THREE.Vector3(1.12, 0.42, 0.05),
+      new THREE.Vector3(1.52, 0.72, -0.18),
+    ]);
+    const predLine = new THREE.Mesh(
+      new THREE.TubeGeometry(predCurve, 44, 0.022, 8, false),
+      glowAccent
+    );
+    group.add(predLine);
+
+    // Predicted waypoint nodes & moving forecast pulse along the prediction curve
+    [0.33, 0.66, 1.0].forEach((u, idx) => {
+      const node = new THREE.Mesh(
+        new THREE.SphereGeometry(idx === 2 ? 0.095 : 0.052, 14, 14),
+        idx === 2 ? glowSecondary : glowAccent
+      );
+      node.position.copy(predCurve.getPoint(u));
+      group.add(node);
+    });
+
+    const forecastPulse = new THREE.Mesh(new THREE.SphereGeometry(0.065, 14, 14), glassPrimary);
+    group.add(forecastPulse);
 
     return (t: number) => {
-      blades.forEach((b, i) => {
-        b.rotation.y = t * (i % 2 === 0 ? 11 : -11);
-      });
-      drone.position.y = Math.sin(t * 2.1) * 0.08;
-      drone.rotation.z = Math.sin(t * 1.3) * 0.06;
+      const flap = Math.sin(t * 7.2) * 0.52;
+      leftWingPivot.rotation.x = flap;
+      rightWingPivot.rotation.x = -flap;
+      bird.position.y = 0.02 + Math.sin(t * 3.6) * 0.05;
+      bird.rotation.z = Math.sin(t * 2.0) * 0.05;
+
+      // Streamlines rushing right-to-left (-X) inside the wind tunnel
+      for (const s of windStreaks) {
+        const travel = ((s.baseX - t * s.speed + 1.35) % 2.7 + 2.7) % 2.7 - 1.35;
+        s.mesh.position.x = -travel;
+      }
+
+      forecastPulse.position.copy(predCurve.getPoint((t * 0.65) % 1));
     };
   }
 
