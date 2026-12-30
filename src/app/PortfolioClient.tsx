@@ -248,7 +248,7 @@ export default function PortfolioClient({ initialItems }: { initialItems: Item[]
             >
               01 // Selected Works
             </span>
-            <h2 className="font-display mt-1 text-3xl font-extrabold text-white sm:text-5xl">
+            <h2 className="font-brush mt-1 text-3xl font-extrabold text-white sm:text-5xl">
               Projects &amp;{' '}
               <span className="font-editorial gradient-text font-normal">
                 showcase

@@ -37,7 +37,7 @@ export default function Footer({
             >
               05 // Connect
             </span>
-            <h2 className="font-display mt-2 text-3xl font-extrabold text-white sm:text-5xl">
+            <h2 className="font-brush mt-2 text-3xl font-extrabold text-white sm:text-5xl">
               Open to{' '}
               <span className="font-editorial gradient-text font-normal">
                 internships &amp; builds

@@ -131,7 +131,7 @@ export default function AskPortfolio({
           >
             03 // Semantic Search
           </span>
-          <h2 className="font-display mt-1 text-3xl font-extrabold text-white sm:text-5xl">
+          <h2 className="font-brush mt-1 text-3xl font-extrabold text-white sm:text-5xl">
             Ask my{' '}
             <span className="font-editorial gradient-text font-normal">
               portfolio

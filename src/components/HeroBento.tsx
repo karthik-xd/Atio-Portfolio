@@ -109,7 +109,7 @@ export default function HeroBento({
               {hasLongBio && <BioModal fullBio={rawSubtitle} />}
             </div>
 
-            <h1 className="font-display text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl">
+            <h1 className="font-brush text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl">
               <span
                 className="font-editorial block text-xl font-normal sm:text-2xl"
                 style={{ color: profile.greetingColor || 'var(--secondary-color)' }}

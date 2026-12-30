@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono, Playfair_Display, Yuji_Boku } from "next/font/google";
+import { Inter, Outfit, JetBrains_Mono, Playfair_Display, Yuji_Boku } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { prisma } from "@/lib/prisma";
 import AnimeAtmosphere from "@/components/AnimeAtmosphere";
@@ -10,10 +11,24 @@ const inter = Inter({
   display: "swap",
 });
 
+const outfit = Outfit({
+  subsets: ["latin"],
+  variable: "--font-outfit",
+  display: "swap",
+});
+
+const karthikBrush = localFont({
+  src: "./fonts/karthik-brush.woff2",
+  weight: "400",
+  style: "normal",
+  variable: "--font-brush",
+  display: "swap",
+});
+
 const yujiBoku = Yuji_Boku({
   weight: "400",
   subsets: ["latin"],
-  variable: "--font-brush",
+  variable: "--font-yuji-boku",
   display: "swap",
 });
 
@@ -98,7 +113,7 @@ export default async function RootLayout({
   const isVideoBg = profile.bgImageUrl?.match(/\.(mp4|webm|ogg)$/i);
 
   return (
-    <html lang="en" className={`${inter.variable} ${yujiBoku.variable} ${jetbrainsMono.variable} ${playfair.variable}`}>
+    <html lang="en" className={`${inter.variable} ${outfit.variable} ${karthikBrush.variable} ${yujiBoku.variable} ${jetbrainsMono.variable} ${playfair.variable}`}>
       <body style={customStyles}>
         {profile.bgImageUrl ? (
           <div className="bg-media-container">
