@@ -243,10 +243,13 @@ export default function PortfolioClient({ initialItems }: { initialItems: Item[]
               className="font-mono text-xs uppercase tracking-widest"
               style={{ color: 'var(--primary-color)' }}
             >
-              作品集 // Archive
+              01 // Selected Works
             </span>
-            <h2 className="font-display mt-1 text-3xl font-bold text-white sm:text-4xl">
-              Projects &amp; Showcase
+            <h2 className="font-display mt-1 text-3xl font-extrabold text-white sm:text-5xl">
+              Projects &amp;{' '}
+              <span className="font-editorial gradient-text font-normal">
+                showcase
+              </span>
             </h2>
           </div>
 
@@ -294,7 +297,9 @@ export default function PortfolioClient({ initialItems }: { initialItems: Item[]
                 key={cat}
                 type="button"
                 onClick={() => setFilter(cat)}
-                className="relative cursor-pointer rounded-full border px-4 py-1.5 text-xs font-semibold transition-colors sm:text-sm"
+                className={`relative cursor-pointer px-4 py-1.5 text-xs font-semibold transition-colors sm:text-sm ${
+                  active ? 'chamfer-cut-sm' : 'rounded-full border'
+                }`}
                 style={{
                   borderColor: active
                     ? 'var(--filter-btn-hover-bg, var(--primary-color))'

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Outfit, JetBrains_Mono } from "next/font/google";
+import { Inter, Outfit, JetBrains_Mono, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import { prisma } from "@/lib/prisma";
 import AnimeAtmosphere from "@/components/AnimeAtmosphere";
@@ -19,6 +19,13 @@ const outfit = Outfit({
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
   variable: "--font-jetbrains-mono",
+  display: "swap",
+});
+
+const playfair = Playfair_Display({
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  variable: "--font-playfair",
   display: "swap",
 });
 
@@ -90,7 +97,7 @@ export default async function RootLayout({
   const isVideoBg = profile.bgImageUrl?.match(/\.(mp4|webm|ogg)$/i);
 
   return (
-    <html lang="en" className={`${inter.variable} ${outfit.variable} ${jetbrainsMono.variable}`}>
+    <html lang="en" className={`${inter.variable} ${outfit.variable} ${jetbrainsMono.variable} ${playfair.variable}`}>
       <body style={customStyles}>
         {profile.bgImageUrl ? (
           <div className="bg-media-container">

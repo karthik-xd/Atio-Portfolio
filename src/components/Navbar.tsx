@@ -2,14 +2,13 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Menu,
   X,
   GraduationCap,
   Briefcase,
-  Sparkles,
   SlidersHorizontal,
   Flame,
 } from 'lucide-react';
@@ -18,6 +17,22 @@ export default function Navbar({ brandName }: { brandName: string }) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [auraOn, setAuraOn] = useState(true);
+  const [hidden, setHidden] = useState(false);
+
+  useEffect(() => {
+    let lastY = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (y > 140 && y > lastY + 8) {
+        setHidden(true);
+      } else if (y < lastY - 8 || y < 80) {
+        setHidden(false);
+      }
+      lastY = y;
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const toggleAura = () => {
     setAuraOn((prev) => !prev);
@@ -29,12 +44,24 @@ export default function Navbar({ brandName }: { brandName: string }) {
     { href: '/academic', label: 'Academic', icon: GraduationCap },
   ];
 
+  const sectionAnchors = [
+    { href: '/#work', label: 'Work' },
+    { href: '/#stack', label: 'Stack' },
+    { href: '/#ask', label: 'Ask' },
+    { href: '/#timeline', label: 'Timeline' },
+    { href: '/#contact', label: 'Contact' },
+  ];
+
   return (
-    <header className="sticky top-4 z-40 mx-auto w-full max-w-6xl px-4 sm:px-6">
+    <header
+      className={`sticky top-4 z-40 mx-auto w-full max-w-6xl px-4 transition-transform duration-300 sm:px-6 ${
+        hidden ? '-translate-y-24' : 'translate-y-0'
+      }`}
+    >
       <nav className="bento-card anime-hud-corners flex items-center justify-between rounded-2xl px-4 py-3 sm:px-6">
         <Link href="/" className="group flex shrink-0 items-center gap-3">
           <span
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/5 font-display text-base font-extrabold shadow-inner"
+            className="chamfer-cut-sm flex h-9 w-9 shrink-0 items-center justify-center border border-white/15 bg-white/5 font-display text-base font-extrabold shadow-inner"
             style={{
               color: 'var(--primary-color)',
               borderColor: 'color-mix(in srgb, var(--primary-color) 40%, transparent)',
@@ -44,7 +71,7 @@ export default function Navbar({ brandName }: { brandName: string }) {
           </span>
           <div className="flex flex-col">
             <div className="flex items-center gap-2">
-              <span className="font-display whitespace-nowrap text-sm font-bold tracking-tight text-white sm:text-base">
+              <span className="font-display whitespace-nowrap text-sm font-bold tracking-tight text-white transition-all group-hover:font-editorial sm:text-base">
                 {brandName}
               </span>
               <span
@@ -59,13 +86,13 @@ export default function Navbar({ brandName }: { brandName: string }) {
               </span>
             </div>
             <span className="hidden whitespace-nowrap font-mono text-[10px] uppercase tracking-widest text-white/50 lg:block">
-              RYU-ARCHIVE // PORTFOLIO
+              PORTFOLIO // ARCHIVE
             </span>
           </div>
         </Link>
 
         {/* Desktop nav */}
-        <div className="hidden items-center gap-2 md:flex">
+        <div className="hidden items-center gap-1.5 md:flex">
           {navItems.map((item) => {
             const active = pathname === item.href;
             const Icon = item.icon;
@@ -73,7 +100,9 @@ export default function Navbar({ brandName }: { brandName: string }) {
               <Link
                 key={item.href}
                 href={item.href}
-                className="relative flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-semibold transition-all hover:text-white"
+                className={`group relative flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold transition-all hover:text-white lg:text-sm ${
+                  active ? 'chamfer-cut-sm' : 'rounded-xl'
+                }`}
                 style={
                   active
                     ? {
@@ -84,25 +113,31 @@ export default function Navbar({ brandName }: { brandName: string }) {
                     : { color: 'var(--text-muted)' }
                 }
               >
-                <Icon size={15} />
-                <span>{item.label}</span>
+                <Icon size={14} />
+                <span className="group-hover:font-editorial">{item.label}</span>
               </Link>
             );
           })}
 
-          <Link
-            href="/#work"
-            className="flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-medium text-white/75 transition-colors hover:bg-white/5 hover:text-white"
-          >
-            <Sparkles size={14} style={{ color: 'var(--primary-color)' }} />
-            Work
-          </Link>
+          <div className="mx-1 hidden h-4 w-px bg-white/15 lg:block" />
+
+          <div className="hidden items-center gap-1 lg:flex">
+            {sectionAnchors.map((sec) => (
+              <Link
+                key={sec.href}
+                href={sec.href}
+                className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-white/70 transition-all hover:bg-white/5 hover:font-editorial hover:text-white"
+              >
+                {sec.label}
+              </Link>
+            ))}
+          </div>
 
           <button
             type="button"
             onClick={toggleAura}
-            title="Toggle anime spirit embers"
-            className="flex cursor-pointer items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2 font-mono text-xs transition-all hover:border-white/25 hover:text-white"
+            title="Toggle ambient particles"
+            className="ml-1 flex cursor-pointer items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-2.5 py-1.5 font-mono text-xs transition-all hover:border-white/25 hover:text-white"
             style={{ color: auraOn ? 'var(--secondary-color)' : 'var(--text-muted)' }}
           >
             <Flame size={13} />
@@ -112,7 +147,7 @@ export default function Navbar({ brandName }: { brandName: string }) {
           <Link
             href="/admin"
             title="Admin Studio"
-            className="ml-1 flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2 font-mono text-xs text-white/75 transition-all hover:border-white/25 hover:text-white"
+            className="chamfer-cut-sm flex items-center gap-1.5 border border-white/10 bg-white/5 px-3 py-1.5 font-mono text-xs text-white/75 transition-all hover:border-[var(--primary-color)] hover:text-white"
           >
             <SlidersHorizontal size={13} />
             Studio
@@ -124,7 +159,7 @@ export default function Navbar({ brandName }: { brandName: string }) {
           <button
             type="button"
             onClick={toggleAura}
-            title="Toggle anime spirit embers"
+            title="Toggle ambient particles"
             className="flex h-9 cursor-pointer items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-2.5 font-mono text-xs"
             style={{ color: auraOn ? 'var(--secondary-color)' : 'var(--text-muted)' }}
           >
@@ -175,10 +210,22 @@ export default function Navbar({ brandName }: { brandName: string }) {
                 </Link>
               );
             })}
+            <div className="grid grid-cols-2 gap-1.5 pt-1">
+              {sectionAnchors.map((sec) => (
+                <Link
+                  key={sec.href}
+                  href={sec.href}
+                  onClick={() => setMobileOpen(false)}
+                  className="rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-xs text-white/80"
+                >
+                  {sec.label}
+                </Link>
+              ))}
+            </div>
             <Link
               href="/admin"
               onClick={() => setMobileOpen(false)}
-              className="flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5 font-mono text-xs text-white/80"
+              className="mt-1 flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5 font-mono text-xs text-white/80"
             >
               <SlidersHorizontal size={15} />
               Admin Studio

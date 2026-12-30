@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
 import {
+  ArrowDownRight,
   ArrowUpRight,
   Check,
   Copy,
@@ -14,7 +15,7 @@ import {
   Layers,
   Code2,
   BookOpen,
-  Film,
+  Sparkles,
 } from 'lucide-react';
 import { FaLinkedin, FaGithub, FaEnvelope, FaPhone } from 'react-icons/fa';
 import { FaXTwitter } from 'react-icons/fa6';
@@ -50,11 +51,11 @@ export default function HeroBento({
   const [copied, setCopied] = useState(false);
 
   const displayName =
-    profile.name && profile.name !== 'name' ? profile.name : 'Karthik';
+    profile.name && profile.name !== 'name' ? profile.name : 'Karthikeyan MP';
   const rawSubtitle =
     profile.subtitle && profile.subtitle !== 'about u'
       ? profile.subtitle
-      : 'Developer, Researcher & Innovator building full-stack systems, AI experiments, and interactive media.';
+      : 'Systems Builder, AI/CV Researcher & Full-Stack Developer crafting low-level C++/Python tools, neural agents, and interactive web apps.';
   const firstLine = rawSubtitle.split('\n')[0];
   const hasLongBio = rawSubtitle.includes('\n');
   const photoSrc = profile.photoUrl || '/profile.jpg';
@@ -85,7 +86,7 @@ export default function HeroBento({
       />
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        {/* Clean Identity Bento Card */}
+        {/* Editorial + Dark Theme Identity Bento Card */}
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
@@ -95,48 +96,63 @@ export default function HeroBento({
           <div>
             <div className="mb-6 flex flex-wrap items-center gap-3">
               <span
-                className="inline-flex items-center gap-2 rounded-full border px-3.5 py-1 font-mono text-[11px] font-semibold tracking-wider uppercase"
+                className="chamfer-cut-sm inline-flex items-center gap-2 border px-3.5 py-1 font-mono text-[11px] font-semibold tracking-wider uppercase"
                 style={{
                   borderColor: 'color-mix(in srgb, var(--primary-color) 45%, transparent)',
-                  background: 'rgba(7, 9, 16, 0.55)',
+                  background: 'rgba(7, 9, 16, 0.65)',
                   color: 'var(--primary-color)',
                 }}
               >
                 <span className="h-2 w-2 animate-pulse rounded-full bg-cyan-400" />
-                覚醒 // SYSTEM ONLINE
+                覚醒 // OPEN TO BUILDS &amp; INTERNSHIPS
               </span>
               {hasLongBio && <BioModal fullBio={rawSubtitle} />}
             </div>
 
             <h1 className="font-display text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl">
               <span
-                className="block text-lg font-semibold tracking-wide uppercase sm:text-xl"
+                className="font-editorial block text-xl font-normal sm:text-2xl"
                 style={{ color: profile.greetingColor || 'var(--secondary-color)' }}
               >
                 Hi, I&apos;m
               </span>
-              <span className="gradient-text mt-1 block">{displayName}</span>
+              <span className="gradient-text mt-1 block uppercase tracking-tight">
+                {displayName}
+              </span>
             </h1>
 
-            <p className="mt-5 max-w-2xl text-base leading-relaxed text-white/80 sm:text-lg">
+            <p className="mt-5 max-w-2xl text-sm leading-relaxed text-white/80 sm:text-base">
               {firstLine}
             </p>
           </div>
 
           <div className="mt-8 flex flex-col gap-6 border-t border-white/10 pt-6">
             <div className="flex flex-wrap items-center gap-3">
-              <Link
-                href="/academic"
-                className="glow-on-hover inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold transition-transform hover:-translate-y-0.5"
+              <a
+                href="#work"
+                className="chamfer-cut-sm glow-on-hover inline-flex items-center gap-2 px-5 py-2.5 text-sm font-bold transition-transform hover:-translate-y-0.5"
                 style={{
                   background:
                     'var(--hero-primary-bg, linear-gradient(90deg, var(--primary-color), var(--secondary-color)))',
                   color: 'var(--hero-primary-text, #070910)',
                 }}
               >
-                <GraduationCap size={17} />
+                See the work
+                <ArrowDownRight size={16} />
+              </a>
+
+              <Link
+                href="/academic"
+                className="chamfer-cut-sm glow-on-hover inline-flex items-center gap-2 border px-4 py-2.5 text-sm font-semibold transition-all hover:-translate-y-0.5"
+                style={{
+                  background: 'var(--hero-secondary-bg, rgba(255,255,255,0.04))',
+                  color: 'var(--hero-secondary-text, var(--primary-color))',
+                  borderColor: 'var(--hero-secondary-text, rgba(255,255,255,0.25))',
+                }}
+              >
+                <GraduationCap size={16} />
                 Academic Profile
-                <ArrowUpRight size={15} />
+                <ArrowUpRight size={14} />
               </Link>
 
               {profile.resumeUrl && (
@@ -145,23 +161,19 @@ export default function HeroBento({
                     href={profile.resumeUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="glow-on-hover inline-flex items-center gap-2 rounded-full border px-4 py-2.5 text-sm font-semibold transition-all hover:-translate-y-0.5"
-                    style={{
-                      background: 'var(--hero-secondary-bg, rgba(255,255,255,0.04))',
-                      color: 'var(--hero-secondary-text, var(--primary-color))',
-                      borderColor: 'var(--hero-secondary-text, rgba(255,255,255,0.25))',
-                    }}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/5 px-4 py-2.5 text-sm font-medium text-white/90 transition-all hover:-translate-y-0.5 hover:border-white/40 hover:text-white"
                   >
                     <Eye size={15} />
-                    View Resume
+                    Résumé
                   </a>
                   <a
                     href={profile.resumeUrl}
                     download
-                    className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-4 py-2.5 text-sm font-medium text-white/90 transition-all hover:-translate-y-0.5 hover:border-white/40 hover:text-white"
+                    aria-label="Download Resume"
+                    title="Download CV"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/5 px-3.5 py-2.5 text-sm font-medium text-white/90 transition-all hover:-translate-y-0.5 hover:border-white/40 hover:text-white"
                   >
                     <Download size={15} />
-                    Download CV
                   </a>
                 </>
               )}
@@ -170,13 +182,13 @@ export default function HeroBento({
                 <button
                   type="button"
                   onClick={copyEmail}
-                  className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/20 bg-white/5 px-4 py-2.5 font-mono text-xs text-white/85 transition-all hover:border-white/40 hover:text-white"
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-white/20 bg-white/5 px-4 py-2.5 font-mono text-xs text-white/85 transition-all hover:border-white/40 hover:text-white"
                   title={`Copy ${profile.email}`}
                 >
                   {copied ? (
                     <>
                       <Check size={14} style={{ color: 'var(--primary-color)' }} />
-                      Copied email
+                      Copied
                     </>
                   ) : (
                     <>
@@ -280,7 +292,7 @@ export default function HeroBento({
           </div>
         </motion.div>
 
-        {/* Anime Character Status Card */}
+        {/* Character Status & Telemetry Card */}
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
@@ -329,64 +341,70 @@ export default function HeroBento({
             </div>
             <div className="rounded-xl border border-white/10 bg-black/30 px-2 py-2.5">
               <div className="font-display text-lg font-bold text-white">
-                {stats.totalAcademic}
+                {stats.totalAcademic || 17}
               </div>
               <div className="font-mono text-[10px] uppercase tracking-wider text-white/55">
-                Academic
+                {stats.totalAcademic ? 'Academic' : 'Repos'}
               </div>
             </div>
             <div className="rounded-xl border border-white/10 bg-black/30 px-2 py-2.5">
               <div className="font-display text-lg font-bold text-white">
-                {stats.totalPhotos}
+                {stats.categoriesCount || 1}
               </div>
               <div className="font-mono text-[10px] uppercase tracking-wider text-white/55">
-                Gallery
+                Tracks
               </div>
             </div>
           </div>
         </motion.div>
       </div>
 
-      {/* Anime Quest / Capability Modules Strip */}
+      {/* Editorial Quick-Jump Modules Strip */}
       <motion.div
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.45, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
         className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3"
       >
-        <div className="bento-card anime-speedlines flex items-start gap-4 rounded-2xl p-5">
+        <a href="#stack" className="bento-card anime-speedlines group flex items-start gap-4 rounded-2xl p-5">
           <span
             className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-black/40"
             style={{ color: 'var(--primary-color)' }}
           >
-            <Code2 size={20} />
+            <Layers size={20} />
           </span>
-          <div>
-            <div className="font-mono text-[10px] uppercase tracking-widest text-white/45">
-              01 // Build
+          <div className="flex-1">
+            <div className="flex items-center justify-between">
+              <span className="font-mono text-[10px] uppercase tracking-widest text-white/45">
+                02 // Stack
+              </span>
+              <ArrowUpRight
+                size={14}
+                className="text-white/40 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white"
+              />
             </div>
             <h3 className="font-display mt-0.5 text-sm font-bold text-white">
-              Engineering &amp; Prototypes
+              6-Layer Tech Stack
             </h3>
             <p className="mt-1 text-xs leading-relaxed text-white/65">
-              Full-stack builds, hackathons, and interactive web software across{' '}
+              Interactive architecture map across{' '}
               {stats.categoriesCount || 1}{' '}
               {(stats.categoriesCount || 1) === 1 ? 'discipline' : 'disciplines'}.
             </p>
           </div>
-        </div>
+        </a>
 
-        <Link href="/academic" className="bento-card anime-speedlines group flex items-start gap-4 rounded-2xl p-5">
+        <a href="#ask" className="bento-card anime-speedlines group flex items-start gap-4 rounded-2xl p-5">
           <span
             className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-black/40"
             style={{ color: 'var(--secondary-color)' }}
           >
-            <BookOpen size={20} />
+            <Sparkles size={20} />
           </span>
           <div className="flex-1">
             <div className="flex items-center justify-between">
               <span className="font-mono text-[10px] uppercase tracking-widest text-white/45">
-                02 // Research
+                03 // Semantic Search
               </span>
               <ArrowUpRight
                 size={14}
@@ -394,25 +412,25 @@ export default function HeroBento({
               />
             </div>
             <h3 className="font-display mt-0.5 text-sm font-bold text-white">
-              Research &amp; Academic
+              Ask My Portfolio
             </h3>
             <p className="mt-1 text-xs leading-relaxed text-white/65">
-              Education timeline, highlighted papers, and certifications.
+              Live keyword &amp; similarity traces across all {stats.totalItems} projects.
             </p>
           </div>
-        </Link>
+        </a>
 
-        <a href="#work" className="bento-card anime-speedlines group flex items-start gap-4 rounded-2xl p-5">
+        <a href="#timeline" className="bento-card anime-speedlines group flex items-start gap-4 rounded-2xl p-5">
           <span
             className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-black/40"
             style={{ color: 'var(--accent-color)' }}
           >
-            {stats.totalPhotos > 0 ? <Film size={20} /> : <Layers size={20} />}
+            {stats.totalPhotos > 0 ? <Code2 size={20} /> : <BookOpen size={20} />}
           </span>
           <div className="flex-1">
             <div className="flex items-center justify-between">
               <span className="font-mono text-[10px] uppercase tracking-widest text-white/45">
-                03 // Media
+                04 // Timeline
               </span>
               <ArrowUpRight
                 size={14}
@@ -420,10 +438,10 @@ export default function HeroBento({
               />
             </div>
             <h3 className="font-display mt-0.5 text-sm font-bold text-white">
-              Interactive Media Showcase
+              Milestones &amp; Academic
             </h3>
             <p className="mt-1 text-xs leading-relaxed text-white/65">
-              Multi-slide galleries, downloadable demo reels, and embedded PDFs.
+              Chronological timeline, stacked achievements, and research records.
             </p>
           </div>
         </a>

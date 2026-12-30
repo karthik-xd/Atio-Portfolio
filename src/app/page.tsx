@@ -1,24 +1,27 @@
 import { prisma } from '@/lib/prisma';
 import Navbar from '@/components/Navbar';
 import HeroBento from '@/components/HeroBento';
+import SkillsStack from '@/components/SkillsStack';
+import AskPortfolio from '@/components/AskPortfolio';
+import TimelineSection from '@/components/TimelineSection';
 import Footer from '@/components/Footer';
 import PortfolioClient from './PortfolioClient';
 
 export const dynamic = 'force-dynamic';
 
 export default async function Home() {
-  const [items, profile, academicCount] = await Promise.all([
+  const [items, profile, academicItems] = await Promise.all([
     prisma.item.findMany({ orderBy: { createdAt: 'desc' } }),
     prisma.profile.upsert({
       where: { id: 1 },
       update: {},
       create: { id: 1 },
     }),
-    prisma.academicItem.count(),
+    prisma.academicItem.findMany({ orderBy: { createdAt: 'desc' } }),
   ]);
 
   const brandName =
-    profile.name && profile.name !== 'name' ? profile.name : 'Karthik';
+    profile.name && profile.name !== 'name' ? profile.name : 'Karthikeyan MP';
 
   const photoCount = items.reduce((acc, item) => {
     if (!item.mediaUrl) return acc;
@@ -27,6 +30,23 @@ export default async function Home() {
   }, 0);
 
   const categoriesCount = new Set(items.map((i) => i.category)).size;
+
+  const searchDocs = [
+    ...items.map((item) => ({
+      id: `item-${item.id}`,
+      title: item.title,
+      category: item.category,
+      text: item.description,
+      link: item.externalLink,
+    })),
+    ...academicItems.map((ac) => ({
+      id: `acad-${ac.id}`,
+      title: ac.title,
+      category: ac.type,
+      text: `${ac.institution} (${ac.date}). ${ac.description}`,
+      link: ac.link,
+    })),
+  ];
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -48,13 +68,20 @@ export default async function Home() {
           stats={{
             totalItems: items.length,
             totalPhotos: photoCount,
-            totalAcademic: academicCount,
+            totalAcademic: academicItems.length,
             categoriesCount,
           }}
         />
         <PortfolioClient initialItems={items} />
+        <SkillsStack />
+        <AskPortfolio docs={searchDocs} />
+        <TimelineSection academicItems={academicItems} />
       </main>
-      <Footer brandName={brandName} />
+      <Footer
+        brandName={brandName}
+        email={profile.email}
+        githubUrl={profile.githubUrl}
+      />
     </div>
   );
 }
