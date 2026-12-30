@@ -41,21 +41,21 @@ const FALLBACK_TIMELINE: DeckCard[] = [
     id: 't2',
     badge: 'AI & Agents',
     title: 'AI Copilots, MCP & Neuro-Evolution Agents',
-    subtitle: 'Ztockza Copilot · Minecraft Neuro-Survival Bot · MovieDNA',
+    subtitle: 'Ztockza Copilot · Minecraft Neuro-Survival Bot · SkullBeat',
     date: '2025 — 2026',
     detail:
-      'Created NitroStack MCP quant terminal with live Yahoo Finance feeds, neuro-evolution survival bot, and Scikit-Learn NLP recommendation models.',
+      'Created NitroStack MCP quant terminal with live Yahoo Finance feeds, neuro-evolution survival bot, and FastAPI zero-video audio streaming.',
     link: 'https://github.com/karthik-xd',
   },
   {
     id: 't3',
-    badge: 'Research & Cloud',
-    title: 'Graph Theory Modeling & AWS Cloud Platforms',
-    subtitle: 'Vascular Drug Delivery · AttendX Cloud',
-    date: '2024 — 2026',
+    badge: 'Portfolio CMS',
+    title: 'Full-Stack Next.js 16 + Prisma Edge Architecture',
+    subtitle: 'Atio-Portfolio · Turso LibSQL · Vercel Blob',
+    date: '2026',
     detail:
-      'Applied max-flow and centrality algorithms to circulatory drug delivery efficiency and deployed student performance tracking on AWS.',
-    link: 'https://github.com/karthik-xd',
+      'Built a customizable portfolio platform with interactive 3D project representations, live theme controls, and semantic client-side search.',
+    link: 'https://github.com/karthik-xd/Atio-Portfolio',
   },
 ];
 

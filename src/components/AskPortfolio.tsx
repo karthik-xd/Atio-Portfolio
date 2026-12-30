@@ -20,8 +20,8 @@ const QUICK_PROMPTS = [
   'computer vision drone bird detection',
   'C++ DirectX video slicer',
   'networking firewall tunnel WinDivert',
-  'graph theory vascular medicine',
-  'Next.js AI quant NitroStack',
+  'Android encrypted remote PC',
+  'AI quant terminal NitroStack',
 ];
 
 function tokenize(text: string): string[] {

@@ -22,37 +22,36 @@ const STACK_LAYERS: StackLayer[] = [
     id: 'interface',
     tier: 'L1',
     label: 'Interface & Client',
-    summary: 'Web UI, native desktop DirectX overlays, and Android Compose apps.',
+    summary: 'Web UI, native desktop DirectX overlays, and Android Compose clients.',
     skills: [
-      { name: 'Next.js 16 / React', projects: ['Atio-Portfolio', 'Ztockza Copilot', 're-reader-'] },
-      { name: 'TypeScript', projects: ['Atio-Portfolio', 'Ztockza Copilot', 'nitrostack'] },
+      { name: 'Next.js 16 / React', projects: ['Atio-Portfolio', 'Ztockza Copilot'] },
+      { name: 'TypeScript', projects: ['Atio-Portfolio', 'Ztockza Copilot'] },
       { name: 'Dear ImGui + DX11', projects: ['StreamFetch'] },
       { name: 'Kotlin Compose', projects: ['backdoor-', 'SkullBeat'] },
-      { name: 'Tailwind CSS', projects: ['Atio-Portfolio', 'HTML-Template'] },
+      { name: 'Live Web Dashboard', projects: ['Minecraft Neuro-Survival Bot'] },
     ],
   },
   {
     id: 'ai',
     tier: 'L2',
     label: 'AI, Vision & Agents',
-    summary: 'Real-time deep learning, NLP recommenders, MCP tools, and neuro-evolution.',
+    summary: 'Real-time deep learning tracking, neuro-evolution, and MCP quant agents.',
     skills: [
-      { name: 'Computer Vision / Tracking', projects: ['BirdPath Drone CV'] },
-      { name: 'Neuro-Evolution', projects: ['Minecraft Neuro-Survival Bot'] },
-      { name: 'Scikit-Learn / NLP', projects: ['MovieDNA'] },
-      { name: 'NitroStack MCP', projects: ['Ztockza Copilot', 'nitrostack'] },
-      { name: 'Offline Web Speech', projects: ['re-reader-'] },
+      { name: 'Edge CV / Object Tracking', projects: ['BirdPath Drone AI'] },
+      { name: 'Trajectory Forecasting', projects: ['BirdPath Drone AI'] },
+      { name: 'Neuro-Evolution + RL', projects: ['Minecraft Neuro-Survival Bot'] },
+      { name: 'NitroStack MCP', projects: ['Ztockza Copilot'] },
     ],
   },
   {
     id: 'systems',
     tier: 'L3',
     label: 'Systems & Networking',
-    summary: 'Packet-level WinDivert desync, Wintun tunnels, encrypted relays, native C++.',
+    summary: 'Packet-level WinDivert desync, Wintun TUN tunnels, encrypted relays, native C++.',
     skills: [
-      { name: 'C++ / Native', projects: ['StreamFetch', 'AttendX Cloud'] },
+      { name: 'Native C++', projects: ['StreamFetch'] },
       { name: 'WinDivert / Wintun TUN', projects: ['Angel-X'] },
-      { name: 'C# / .NET Agent', projects: ['backdoor-'] },
+      { name: 'C# / .NET Headless Agent', projects: ['backdoor-'] },
       { name: 'Encrypted Relay', projects: ['backdoor-', 'Angel-X'] },
     ],
   },
@@ -60,36 +59,35 @@ const STACK_LAYERS: StackLayer[] = [
     id: 'backend',
     tier: 'L4',
     label: 'Backend & Streaming',
-    summary: 'FastAPI servers, yt-dlp audio extraction, chunked streaming, and ORM APIs.',
+    summary: 'FastAPI servers, yt-dlp audio extraction, chunked 4K streaming, and ORM APIs.',
     skills: [
-      { name: 'Python / FastAPI', projects: ['SkullBeat', 'MovieDNA', 'BirdPath'] },
-      { name: 'yt-dlp / Chunking', projects: ['SkullBeat', 'StreamFetch'] },
+      { name: 'Python / FastAPI', projects: ['SkullBeat', 'BirdPath Drone AI'] },
+      { name: 'yt-dlp / Chunked Streams', projects: ['SkullBeat', 'StreamFetch'] },
       { name: 'Prisma ORM', projects: ['Atio-Portfolio'] },
-      { name: 'Yahoo Finance API', projects: ['Ztockza Copilot'] },
+      { name: 'Yahoo Finance Feeds', projects: ['Ztockza Copilot'] },
     ],
   },
   {
     id: 'algorithms',
     tier: 'L5',
-    label: 'Algorithms & Research',
-    summary: 'Graph theory, max-flow centrality modeling, and trajectory forecasting.',
+    label: 'Planning & Optimization',
+    summary: 'Dynamic decision trees, imitation learning, and packet desynchronization.',
     skills: [
-      { name: 'Graph Theory', projects: ['Vascular Drug Delivery', 'vascular-system-analysis'] },
-      { name: 'Max-Flow / Centrality', projects: ['vascular-system-analysis'] },
-      { name: 'Trajectory Forecasting', projects: ['BirdPath Drone CV'] },
-      { name: 'Decision Trees', projects: ['Minecraft Neuro-Survival Bot'] },
+      { name: 'Imitation Learning', projects: ['Minecraft Neuro-Survival Bot'] },
+      { name: 'Dynamic Decision Trees', projects: ['Minecraft Neuro-Survival Bot'] },
+      { name: 'Packet Desynchronization', projects: ['Angel-X'] },
+      { name: 'Dual-Point Media Slicing', projects: ['StreamFetch'] },
     ],
   },
   {
     id: 'cloud',
     tier: 'L6',
-    label: 'Cloud & Data',
-    summary: 'AWS deployments, LibSQL/Turso edge databases, and Vercel Blob media.',
+    label: 'Cloud & Storage',
+    summary: 'Turso/LibSQL edge databases, Vercel Blob storage, and GitHub workflows.',
     skills: [
-      { name: 'AWS Cloud', projects: ['AttendX Cloud'] },
       { name: 'Turso / LibSQL', projects: ['Atio-Portfolio'] },
       { name: 'Vercel Blob', projects: ['Atio-Portfolio'] },
-      { name: 'Git / CI Workflows', projects: ['All 17 GitHub Repositories'] },
+      { name: 'Git / GitHub Actions', projects: ['All Flagship Repositories'] },
     ],
   },
 ];
@@ -123,12 +121,11 @@ export default function SkillsStack() {
           </h2>
         </div>
         <p className="max-w-sm text-xs leading-relaxed text-white/60 sm:text-sm">
-          Click any glass layer or tool to trace where it runs across real repositories.
+          Click any glass layer or tool to trace where it runs across flagship repositories.
         </p>
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* Left: 3D Layered Glass Stack */}
         <div className="bento-card anime-hud-corners anime-speedlines flex flex-col justify-center rounded-3xl p-6 sm:p-8 lg:col-span-5">
           <div className="mb-5 flex items-center justify-between font-mono text-[11px] uppercase tracking-widest text-white/50">
             <span className="flex items-center gap-2">
@@ -185,7 +182,6 @@ export default function SkillsStack() {
           </div>
         </div>
 
-        {/* Right: Active Layer Pills + Project Trace Readout */}
         <motion.div
           key={activeLayer.id}
           initial={{ opacity: 0, y: 10 }}
@@ -240,11 +236,10 @@ export default function SkillsStack() {
             </div>
           </div>
 
-          {/* Readout matching selected skill -> real GitHub projects */}
           <div className="mt-8 rounded-2xl border border-white/10 bg-black/40 p-5">
             <div className="flex items-center justify-between gap-2">
               <span className="font-mono text-[11px] uppercase tracking-widest text-white/50">
-                Used In Repositories
+                Used In Flagship Projects
               </span>
               <a
                 href="#work"

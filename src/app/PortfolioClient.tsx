@@ -4,6 +4,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ArrowUpRight,
+  Box,
   ChevronLeft,
   ChevronRight,
   Download,
@@ -14,6 +15,7 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
+import Project3DScene from '@/components/Project3DScene';
 
 type Item = {
   id: number;
@@ -174,6 +176,7 @@ export default function PortfolioClient({ initialItems }: { initialItems: Item[]
   const [query, setQuery] = useState('');
   const [activeSlideshowIndex, setActiveSlideshowIndex] = useState<number | null>(null);
   const [selectedItem, setSelectedItem] = useState<Item | null>(null);
+  const [mediaModeById, setMediaModeById] = useState<Record<number, '3d' | 'media'>>({});
 
   const categories = useMemo(
     () => ['All', ...Array.from(new Set(initialItems.map((item) => item.category)))],
@@ -325,6 +328,7 @@ export default function PortfolioClient({ initialItems }: { initialItems: Item[]
           {filteredItems.map((item, idx) => {
             const mediaUrls = parseMediaUrls(item.mediaUrl);
             const isFeatured = useFeaturedHeroCard && idx === 0;
+            const viewMode = mediaModeById[item.id] ?? '3d';
 
             return (
               <motion.article
@@ -340,24 +344,49 @@ export default function PortfolioClient({ initialItems }: { initialItems: Item[]
                     : ''
                 }`}
               >
-                {mediaUrls.length > 0 && (
-                  <div className={isFeatured ? 'md:col-span-6' : ''}>
+                <div className={`relative ${isFeatured ? 'md:col-span-6' : ''}`}>
+                  {mediaUrls.length > 0 && viewMode === 'media' ? (
                     <MediaCarousel
                       urls={mediaUrls}
                       title={item.title}
                       onOpenSlideshow={openSlideshowForUrl}
                       tall={isFeatured}
                     />
-                  </div>
-                )}
+                  ) : (
+                    <Project3DScene
+                      title={item.title}
+                      category={item.category}
+                      tall={isFeatured}
+                    />
+                  )}
+
+                  {mediaUrls.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setMediaModeById((prev) => ({
+                          ...prev,
+                          [item.id]: viewMode === '3d' ? 'media' : '3d',
+                        }))
+                      }
+                      className="absolute top-3 right-3 z-20 inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/20 bg-black/70 px-3 py-1 font-mono text-[10px] font-semibold uppercase text-white backdrop-blur-md transition-colors hover:border-[var(--primary-color)]"
+                    >
+                      {viewMode === '3d' ? (
+                        <>
+                          <Images size={12} /> Media ({mediaUrls.length})
+                        </>
+                      ) : (
+                        <>
+                          <Box size={12} style={{ color: 'var(--primary-color)' }} /> 3D View
+                        </>
+                      )}
+                    </button>
+                  )}
+                </div>
 
                 <div
                   className={`flex flex-1 flex-col justify-between p-6 ${
-                    isFeatured && mediaUrls.length > 0
-                      ? 'md:col-span-6'
-                      : isFeatured
-                      ? 'md:col-span-12'
-                      : ''
+                    isFeatured ? 'md:col-span-6' : ''
                   }`}
                 >
                   <div>
@@ -482,6 +511,10 @@ export default function PortfolioClient({ initialItems }: { initialItems: Item[]
               </div>
 
               <div className="overflow-y-auto px-6 py-5">
+                <div className="mb-5 overflow-hidden rounded-2xl border border-white/10">
+                  <Project3DScene title={selectedItem.title} category={selectedItem.category} />
+                </div>
+
                 {parseMediaUrls(selectedItem.mediaUrl).length > 0 && (
                   <div className="mb-6 grid grid-cols-1 gap-4">
                     {parseMediaUrls(selectedItem.mediaUrl).map((url, idx) => {
