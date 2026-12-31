@@ -87,14 +87,14 @@ function populateSceneGroup(
   });
 
   if (kind === 'birdpath') {
-    // 1. Aerodynamic Wind Tunnel Chamber (flared intake -> test section -> flared exhaust along X)
-    const tunnelProfile = [
-      new THREE.Vector2(0.86, -1.35),
-      new THREE.Vector2(0.68, -0.75),
-      new THREE.Vector2(0.66, 0.75),
-      new THREE.Vector2(0.86, 1.35),
-    ];
-    const tunnelGeo = new THREE.LatheGeometry(tunnelProfile, 32);
+    // 1. Long, gently curved Aerodynamic Wind Tunnel Chamber along +X
+    const tunnelCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-1.62, -0.22, 0.12),
+      new THREE.Vector3(-0.62, -0.02, 0.02),
+      new THREE.Vector3(0.42, 0.16, -0.08),
+      new THREE.Vector3(1.52, 0.36, 0.04),
+    ]);
+    const tunnelGeo = new THREE.TubeGeometry(tunnelCurve, 48, 0.62, 28, false);
     const tunnelMat = new THREE.MeshPhysicalMaterial({
       color: c1,
       emissive: c1,
@@ -107,45 +107,53 @@ function populateSceneGroup(
       depthWrite: false,
     });
     const tunnelShell = new THREE.Mesh(tunnelGeo, tunnelMat);
-    tunnelShell.rotation.z = Math.PI / 2;
     group.add(tunnelShell);
 
-    // Intake & exhaust structural tunnel rings
-    const ringOffsets: [number, number][] = [
-      [-1.32, 0.86],
-      [-0.74, 0.68],
-      [0.74, 0.68],
-      [1.32, 0.86],
+    // Intake, curved rib, & exhaust structural tunnel rings aligned to curve tangents
+    const zAxis = new THREE.Vector3(0, 0, 1);
+    const ringSpecs: [number, number][] = [
+      [0.0, 0.66],
+      [0.25, 0.625],
+      [0.5, 0.625],
+      [0.75, 0.625],
+      [1.0, 0.66],
     ];
-    for (const [rx, rad] of ringOffsets) {
+    for (const [u, rad] of ringSpecs) {
       const ring = new THREE.Mesh(
-        new THREE.TorusGeometry(rad, 0.022, 10, 36),
-        Math.abs(rx) > 1 ? glassPrimary : brushedSteel
+        new THREE.TorusGeometry(rad, u === 0 || u === 1 ? 0.026 : 0.02, 10, 36),
+        u === 0 || u === 1 ? glassPrimary : brushedSteel
       );
-      ring.rotation.y = Math.PI / 2;
-      ring.position.x = rx;
+      ring.position.copy(tunnelCurve.getPointAt(u));
+      ring.quaternion.setFromUnitVectors(zAxis, tunnelCurve.getTangentAt(u));
       group.add(ring);
     }
 
-    // Animated wind-tunnel airflow streaks passing around the bird
-    const windStreaks: { mesh: THREE.Mesh; baseX: number; speed: number; y: number; z: number }[] = [];
+    // Animated wind-tunnel airflow streaks following the curved tunnel tangents
+    const xAxis = new THREE.Vector3(1, 0, 0);
+    const windStreaks: { mesh: THREE.Mesh; baseU: number; speed: number; offset: THREE.Vector3 }[] = [];
     for (let i = 0; i < 10; i++) {
       const angle = (i / 10) * Math.PI * 2;
-      const rad = 0.42 + (i % 3) * 0.11;
-      const y = Math.sin(angle) * rad;
-      const z = Math.cos(angle) * rad;
+      const rad = 0.34 + (i % 3) * 0.08;
+      const offset = new THREE.Vector3(0, Math.sin(angle) * rad, Math.cos(angle) * rad);
+      const u0 = i / 10;
       const streak = new THREE.Mesh(
-        new RoundedBoxGeometry(0.36, 0.014, 0.014, 1, 0.005),
+        new RoundedBoxGeometry(0.32, 0.014, 0.014, 1, 0.005),
         i % 2 === 0 ? glassPrimary : glowSecondary
       );
-      streak.position.set(-1.1 + (i * 0.25), y, z);
+      streak.position.copy(tunnelCurve.getPointAt(u0)).add(offset);
+      streak.quaternion.setFromUnitVectors(xAxis, tunnelCurve.getTangentAt(u0));
       group.add(streak);
-      windStreaks.push({ mesh: streak, baseX: -1.2 + i * 0.24, speed: 1.6 + (i % 3) * 0.45, y, z });
+      windStreaks.push({ mesh: streak, baseU: u0, speed: 0.36 + (i % 3) * 0.1, offset });
     }
 
-    // 2. Sculpted 3D Bird inside the Wind Tunnel facing +X
+    // 2. Sculpted 3D Bird inside the curved Wind Tunnel facing along tunnel tangent
+    const birdAnchor = tunnelCurve.getPointAt(0.38);
+    const birdTangent = tunnelCurve.getTangentAt(0.38);
+    const birdPitch = Math.atan2(birdTangent.y, birdTangent.x);
+    const birdYaw = Math.atan2(-birdTangent.z, birdTangent.x);
     const bird = new THREE.Group();
-    bird.position.set(-0.22, 0.02, 0);
+    bird.position.copy(birdAnchor);
+    bird.rotation.set(0, birdYaw, birdPitch);
 
     // Streamlined Lathe bird torso along X
     const torsoPts = [
@@ -231,12 +239,12 @@ function populateSceneGroup(
     bird.add(detectBox);
     group.add(bird);
 
-    // 3. Real-Time Predicted Trajectory Line extending forward out of the wind tunnel
+    // 3. Real-Time Predicted Trajectory Line extending forward out of the curved wind tunnel
     const predCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0.28, 0.08, 0),
-      new THREE.Vector3(0.68, 0.2, 0.12),
-      new THREE.Vector3(1.12, 0.42, 0.05),
-      new THREE.Vector3(1.52, 0.72, -0.18),
+      tunnelCurve.getPointAt(0.52),
+      tunnelCurve.getPointAt(0.76).add(new THREE.Vector3(0, 0.05, 0.04)),
+      tunnelCurve.getPointAt(1.0).add(new THREE.Vector3(0.06, 0.12, -0.02)),
+      new THREE.Vector3(1.92, 0.76, -0.14),
     ]);
     const predLine = new THREE.Mesh(
       new THREE.TubeGeometry(predCurve, 44, 0.022, 8, false),
@@ -261,13 +269,14 @@ function populateSceneGroup(
       const flap = Math.sin(t * 7.2) * 0.52;
       leftWingPivot.rotation.x = flap;
       rightWingPivot.rotation.x = -flap;
-      bird.position.y = 0.02 + Math.sin(t * 3.6) * 0.05;
-      bird.rotation.z = Math.sin(t * 2.0) * 0.05;
+      bird.position.y = birdAnchor.y + Math.sin(t * 3.6) * 0.045;
+      bird.rotation.z = birdPitch + Math.sin(t * 2.0) * 0.05;
 
-      // Streamlines rushing right-to-left (-X) inside the wind tunnel
+      // Streamlines rushing head-on (exhaust -> intake) along the curved tunnel
       for (const s of windStreaks) {
-        const travel = ((s.baseX - t * s.speed + 1.35) % 2.7 + 2.7) % 2.7 - 1.35;
-        s.mesh.position.x = -travel;
+        const u = ((s.baseU - t * s.speed) % 1 + 1) % 1;
+        s.mesh.position.copy(tunnelCurve.getPointAt(u)).add(s.offset);
+        s.mesh.quaternion.setFromUnitVectors(xAxis, tunnelCurve.getTangentAt(u));
       }
 
       forecastPulse.position.copy(predCurve.getPoint((t * 0.65) % 1));
@@ -275,62 +284,163 @@ function populateSceneGroup(
   }
 
   if (kind === 'angel') {
-    // Lathe stepped cyber-tunnel nozzle + hexagonal firewall rings + animated packet stream
-    const lathePts = [
-      new THREE.Vector2(0.45, -1.05),
-      new THREE.Vector2(0.62, -1.05),
-      new THREE.Vector2(0.54, -0.45),
-      new THREE.Vector2(0.5, 0.45),
-      new THREE.Vector2(0.62, 1.05),
-      new THREE.Vector2(0.45, 1.05),
-      new THREE.Vector2(0.42, 0.45),
-      new THREE.Vector2(0.42, -0.45),
-    ];
+    // 1. Source Computer (Left Laptop at x = -1.35)
+    const srcPc = new THREE.Group();
+    srcPc.position.set(-1.32, -0.2, 0.22);
+    srcPc.rotation.y = 0.38;
+    const srcBase = new THREE.Mesh(new RoundedBoxGeometry(0.42, 0.035, 0.3, 2, 0.01), anodizedMetal);
+    const srcLid = new THREE.Mesh(new RoundedBoxGeometry(0.42, 0.28, 0.028, 2, 0.01), anodizedMetal);
+    srcLid.position.set(0, 0.14, -0.14);
+    srcLid.rotation.x = -0.18;
+    const srcScreen = new THREE.Mesh(new RoundedBoxGeometry(0.36, 0.22, 0.01, 1, 0.005), glassPrimary);
+    srcScreen.position.z = 0.016;
+    srcLid.add(srcScreen);
+    addWireEdge(srcBase, c1.getHex(), 0.7);
+    srcPc.add(srcBase, srcLid);
+    group.add(srcPc);
+
+    // 2. Wi-Fi Signal Node (x = -0.84)
+    const wifiGroup = new THREE.Group();
+    wifiGroup.position.set(-0.84, 0.22, 0.06);
+    const wifiDot = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 12), glowSecondary);
+    wifiGroup.add(wifiDot);
+    const wifiArcs: THREE.Mesh[] = [];
+    for (let i = 0; i < 3; i++) {
+      const arc = new THREE.Mesh(
+        new THREE.TorusGeometry(0.11 + i * 0.08, 0.016, 8, 20, Math.PI * 0.58),
+        i === 1 ? glowSecondary : glassPrimary
+      );
+      arc.rotation.z = Math.PI * 0.21;
+      wifiGroup.add(arc);
+      wifiArcs.push(arc);
+    }
+    group.add(wifiGroup);
+
+    // 3. Encrypted Wintun Tunnel + Lock Icon on top (Center x = 0)
+    const tunnelGroup = new THREE.Group();
+    const tunnelGeo = new THREE.CylinderGeometry(0.34, 0.34, 1.02, 24, 1, true);
     const tunnelMesh = new THREE.Mesh(
-      new THREE.LatheGeometry(lathePts, 28),
+      tunnelGeo,
       new THREE.MeshPhysicalMaterial({
         color: c1,
         emissive: c1,
-        emissiveIntensity: 0.14,
+        emissiveIntensity: 0.16,
         transparent: true,
-        opacity: 0.25,
+        opacity: 0.26,
         roughness: 0.1,
         clearcoat: 1,
         side: THREE.DoubleSide,
+        depthWrite: false,
       })
     );
     tunnelMesh.rotation.z = Math.PI / 2;
-    group.add(tunnelMesh);
+    tunnelGroup.add(tunnelMesh);
 
+    // Hexagonal encryption shield rings around tunnel
     const shields: THREE.Mesh[] = [];
-    for (let i = -2; i <= 2; i++) {
+    for (let i = -1; i <= 1; i++) {
       const hexRing = new THREE.Mesh(
-        new THREE.TorusGeometry(0.72 + Math.abs(i) * 0.07, 0.038, 8, 6),
-        i === 0 ? glowAccent : i % 2 === 0 ? glassPrimary : glowSecondary
+        new THREE.TorusGeometry(0.41 + (i === 0 ? 0.04 : 0), 0.028, 8, 6),
+        i === 0 ? glowAccent : glassPrimary
       );
       hexRing.rotation.y = Math.PI / 2;
-      hexRing.position.x = i * 0.42;
-      group.add(hexRing);
+      hexRing.position.x = i * 0.44;
+      tunnelGroup.add(hexRing);
       shields.push(hexRing);
     }
 
-    const packets = [-0.6, 0, 0.6].map((_, idx) => {
+    // 3D Padlock Symbol mounted right on top of the tunnel
+    const lockGroup = new THREE.Group();
+    lockGroup.position.set(0, 0.56, 0);
+    const lockBody = new THREE.Mesh(new RoundedBoxGeometry(0.28, 0.23, 0.11, 3, 0.03), glowSecondary);
+    addWireEdge(lockBody, 0xffffff, 0.45);
+    const lockShackle = new THREE.Mesh(
+      new THREE.TorusGeometry(0.088, 0.026, 10, 20, Math.PI),
+      brushedSteel
+    );
+    lockShackle.position.set(0, 0.11, 0);
+    const keyhole = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.016, 0.02, 12), anodizedMetal);
+    keyhole.rotation.x = Math.PI / 2;
+    keyhole.position.set(0, -0.01, 0.056);
+    lockGroup.add(lockBody, lockShackle, keyhole);
+    tunnelGroup.add(lockGroup);
+
+    // Rotating Encryption Shield / Diamond Icon beside tunnel entry
+    const encIcon = new THREE.Mesh(new THREE.OctahedronGeometry(0.11, 0), glowAccent);
+    encIcon.position.set(-0.56, 0.36, 0.24);
+    addWireEdge(encIcon, 0xffffff, 0.7);
+    tunnelGroup.add(encIcon);
+
+    group.add(tunnelGroup);
+
+    // 4. Internet Globe (x = 0.86)
+    const internetGroup = new THREE.Group();
+    internetGroup.position.set(0.86, 0.2, -0.06);
+    const globe = new THREE.Mesh(new THREE.SphereGeometry(0.22, 14, 10), glassPrimary);
+    addWireEdge(globe, 0xffffff, 0.65);
+    const eqRing = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.014, 8, 28), glowSecondary);
+    eqRing.rotation.x = Math.PI / 2.6;
+    const merRing = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.012, 8, 28), glowAccent);
+    merRing.rotation.y = Math.PI / 3;
+    internetGroup.add(globe, eqRing, merRing);
+    group.add(internetGroup);
+
+    // 5. Destination Computer (Right Desktop at x = 1.35)
+    const dstPc = new THREE.Group();
+    dstPc.position.set(1.34, -0.16, 0.22);
+    dstPc.rotation.y = -0.38;
+    const dstFrame = new THREE.Mesh(new RoundedBoxGeometry(0.46, 0.32, 0.045, 2, 0.015), anodizedMetal);
+    addWireEdge(dstFrame, c2.getHex(), 0.75);
+    const dstScreen = new THREE.Mesh(new RoundedBoxGeometry(0.4, 0.26, 0.012, 1, 0.006), glowSecondary);
+    dstScreen.position.z = 0.024;
+    const dstStand = new THREE.Mesh(new RoundedBoxGeometry(0.06, 0.14, 0.05, 1, 0.01), brushedSteel);
+    dstStand.position.set(0, -0.2, -0.01);
+    const dstFoot = new THREE.Mesh(new RoundedBoxGeometry(0.26, 0.025, 0.16, 1, 0.01), anodizedMetal);
+    dstFoot.position.set(0, -0.27, 0.02);
+    dstPc.add(dstFrame, dstScreen, dstStand, dstFoot);
+    group.add(dstPc);
+
+    // 6. Continuous End-to-End Route: PC1 -> Wi-Fi -> Tunnel -> Internet -> PC2
+    const routeCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-1.28, -0.1, 0.22),
+      new THREE.Vector3(-0.84, 0.22, 0.06),
+      new THREE.Vector3(-0.46, 0.0, 0.0),
+      new THREE.Vector3(0.0, 0.0, 0.0),
+      new THREE.Vector3(0.46, 0.0, 0.0),
+      new THREE.Vector3(0.86, 0.2, -0.06),
+      new THREE.Vector3(1.3, -0.08, 0.22),
+    ]);
+    const routeWire = new THREE.Mesh(
+      new THREE.TubeGeometry(routeCurve, 56, 0.012, 6, false),
+      new THREE.MeshBasicMaterial({ color: c1.getHex(), transparent: true, opacity: 0.35 })
+    );
+    group.add(routeWire);
+
+    const packets = [0, 0.25, 0.5, 0.75].map((offset, idx) => {
       const p = new THREE.Mesh(
-        new RoundedBoxGeometry(0.24, 0.12, 0.12, 2, 0.03),
-        idx === 1 ? glowAccent : glowSecondary
+        new RoundedBoxGeometry(0.14, 0.085, 0.085, 2, 0.02),
+        idx % 2 === 0 ? glowAccent : glowSecondary
       );
       group.add(p);
-      return p;
+      return { mesh: p, offset };
     });
 
     return (t: number) => {
-      packets.forEach((p, idx) => {
-        const phase = ((t * 0.75 + idx * 0.33) % 1) * 2.2 - 1.1;
-        p.position.x = phase;
-        p.rotation.x = t * 2 + idx;
+      packets.forEach(({ mesh, offset }) => {
+        const u = (t * 0.26 + offset) % 1;
+        mesh.position.copy(routeCurve.getPointAt(u));
+        mesh.rotation.x = t * 3;
+        mesh.rotation.y = t * 2.5;
       });
       shields.forEach((s, i) => {
-        s.rotation.x = t * (0.45 + i * 0.12);
+        s.rotation.x = t * (0.5 + i * 0.14);
+      });
+      encIcon.rotation.y = t * 1.8;
+      internetGroup.rotation.y = t * 0.8;
+      lockGroup.position.y = 0.56 + Math.sin(t * 2.4) * 0.025;
+      wifiArcs.forEach((a, i) => {
+        const pulse = 0.85 + Math.sin(t * 4 - i * 0.8) * 0.15;
+        a.scale.set(pulse, pulse, 1);
       });
     };
   }
